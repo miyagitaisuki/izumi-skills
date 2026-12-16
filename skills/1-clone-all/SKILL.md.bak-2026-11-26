@@ -1,0 +1,72 @@
+---
+name: 1-clone-all
+description: >-
+  Reverse-engineer phong cách dựng video từ link YouTube (hỗ trợ cắt theo khoảng thời gian)
+  thành bản thiết kế kỹ thuật (blueprint.json, analysis.md), style_recipes/*.yaml,
+  component/hook Remotion trong apps/intro/src/styles/ và module Python + FFmpeg trong
+  scripts/cloned_styles/ của repo OpenCut IMEJI (D:\AI\OPENCUT). Kích hoạt khi người dùng
+  gửi link YouTube, gọi `1-clone-all`, hoặc yêu cầu học/nhái/phân tích style video.
+---
+
+# 1-clone-all: Video Style Reverse-Engineer (Tích hợp OpenCut IMEJI)
+
+Skill này phân tích một đoạn video YouTube mẫu và **tích hợp trực tiếp** kết quả vào cấu trúc repo **OpenCut IMEJI (`D:\AI\OPENCUT`)**, tham số hóa hoàn toàn (không hardcode nội dung video mẫu).
+
+## Tài nguyên đi kèm
+- Script trích xuất: `scripts/fetch_and_extract.py`
+- Schema chuẩn: `references/blueprint_schema.json`
+
+## Bản đồ tích hợp vào Repo OpenCut (`D:\AI\OPENCUT`)
+Đặt `<style_id>` dạng `snake_case` hoặc `kebab-case` (VD: `kenji_fast`, `vox_explainer`):
+- **Dữ liệu tạm & Keyframes:** `D:\AI\OPENCUT\.cache\style_clones\<style_id>\` (`source.mp4`, `metadata.json`, `keyframes/`, `transitions/`)
+- **Hồ sơ phân tích:** `D:\AI\OPENCUT\workspace\style_clones\<style_id>\` (`blueprint.json`, `analysis.md`)
+- **Style Recipe OpenCut:** `D:\AI\OPENCUT\style_recipes\<style_id>.yaml` (đồng bộ cấu trúc `recipe_id`, `pacing`, `visual_rules`, `audio_rhythm` như `style_recipes/default.yaml`)
+- **Remotion Templates:** `D:\AI\OPENCUT\apps\intro\src\styles\<style_id>\` (`style.ts`, `transitions.tsx`, `effects.tsx`, `scenes.tsx`, `index.ts`), dùng chung font (`@fontsource/be-vietnam-pro`) và có thể đăng ký Composition trong `apps/intro/src/Root.tsx`
+- **Python + FFmpeg Pipeline (thuần stdlib):** `D:\AI\OPENCUT\scripts\cloned_styles\<style_id>_ffmpeg.py` và `<style_id>_props.py` (tương thích `pyproject.toml` `dependencies = []`, tận dụng `scripts/lesson_audio.py` cho `-16 LUFS` / SFX nếu cần)
+
+---
+
+## Quy trình thực thi (3 Giai đoạn bắt buộc)
+
+### Giai đoạn 1: Tải video & Trích xuất khung hình (Ingest & Inspection)
+1. Chạy script trích xuất (tải thẳng vào `.cache/style_clones/<style_id>` trong OpenCut):
+   ```powershell
+   python "C:\Users\miyag\.gemini\config\skills\1-clone-all\scripts\fetch_and_extract.py" "<YOUTUBE_URL>" --section "00:15-01:00" --out-dir "D:\AI\OPENCUT\.cache\style_clones\<style_id>"
+   ```
+   - Bỏ `--section` nếu phân tích toàn bộ video ngắn.
+   - Nếu `yt-dlp` chưa có trên máy, báo người dùng cài `pip install -U yt-dlp` (hoặc `winget install yt-dlp.yt-dlp`).
+2. Đọc `D:\AI\OPENCUT\.cache\style_clones\<style_id>\metadata.json` lấy `width`, `height`, `fps`, `aspect_ratio`, `duration_ms`, `total_frames`, `audio`.
+3. Dùng `read_file` quan sát trực tiếp:
+   - `keyframes_sheet.jpg` (toàn cảnh nhịp điệu & bố cục).
+   - Các ảnh `keyframes/kf_*.png` (typography, màu sắc, safe-zone).
+   - Các ảnh `transitions/trans_*_sheet.jpg` (chuỗi 12 fps quanh điểm chuyển cảnh để đọc hướng chuyển động và easing).
+
+### Giai đoạn 2: Phân tích kỹ thuật (Deconstruction)
+1. Đọc `references/blueprint_schema.json` để đảm bảo đúng cấu trúc dữ liệu.
+2. Xuất vào `D:\AI\OPENCUT\workspace\style_clones\<style_id>\`:
+   - `blueprint.json`: Mọi mốc thời gian đều ghi **cả `ms` lẫn `frame`** (theo `fps` từ `metadata.json`), đầy đủ `layout` (normalized + pixels + safe-zone), `typography_and_colors` (Hex, font, stroke, shadow, keyword emphasis), `transitions` (easing / spring `damping`, `stiffness`, `mass`), `effects_and_motion` (Ken Burns, zoom/pan, scale pop, blur, `sfx_sync`), và `scenes`.
+   - `analysis.md`: Tóm tắt trực quan dễ đọc cho thầy.
+3. Xuất thêm `D:\AI\OPENCUT\style_recipes\<style_id>.yaml` theo chuẩn YAML của OpenCut (`recipe_id`, `pacing`, `visual_rules`, `audio_rhythm`).
+
+### Giai đoạn 3: Sinh mã nguồn tích hợp vào OpenCut (Code Generation)
+Từ `blueprint.json`, sinh code sạch, tham số hóa 100% qua props/config:
+
+1. **Nhóm Remotion (`D:\AI\OPENCUT\apps\intro\src\styles\<style_id>\`):**
+   - `style.ts`: Token màu sắc (`PALETTE`), font (`FONTS` ưu tiên `@fontsource/be-vietnam-pro` + fallback JP), layout (`LAYOUT`, `SAFE_ZONE`), `FPS`, `SPRING_CONFIGS`.
+   - `transitions.tsx`: Các hàm/component chuyển cảnh dùng `interpolate` / `spring` hoặc `@remotion/transitions`.
+   - `effects.tsx`: Các component hiệu ứng (`TextHighlight`, `KenBurns`, `PopIn`, `BlurBackdrop`...) nhận `startFrame`, `durationInFrames`, `children`.
+   - `scenes.tsx`: Các template cảnh chuẩn (`IntroScene`, `MainContentScene`, `SplitScreenScene`, `OutroScene`...) nhận dữ liệu qua `inputProps`.
+   - `index.ts`: Export tập trung để `apps/intro/src/Root.tsx` hoặc `apps/intro/src/lesson/` import dùng ngay.
+
+2. **Nhóm Python + FFmpeg (`D:\AI\OPENCUT\scripts\cloned_styles\`):**
+   - `<style_id>_ffmpeg.py`: Các hàm Python **thuần stdlib** gọi `ffmpeg` (`filter_complex`) bằng `subprocess.run([...], shell=False)` cho cắt ghép, scale/crop đúng aspect ratio, audio ducking hoặc hiệu ứng nền.
+   - `<style_id>_props.py`: Script Python **thuần stdlib** đọc dữ liệu đầu vào và xuất `inputProps.json` chuẩn đẩy thẳng vào `apps/intro` (`npx remotion render` / `node`).
+
+---
+
+## Checklist kiểm tra & Nghiệm thu OpenCut
+- [ ] **FPS & Aspect Ratio:** Khớp `fps` (30/60) và kích thước (`1920x1080` hoặc `1080x1920`) với `blueprint.json`.
+- [ ] **Kiểm type Remotion:** Chạy `bunx tsc --noEmit` trong `D:\AI\OPENCUT\apps\intro` không lỗi.
+- [ ] **Kiểm Python stdlib & Windows:** Các file trong `scripts/cloned_styles/` không import thư viện ngoài stdlib, dùng `pathlib.Path`, `encoding="utf-8"`, `shell=False`; chạy `python -m py_compile` sạch.
+- [ ] **Không hardcode nội dung mẫu:** Mọi chữ, ảnh, video truyền qua props/config.
+- [ ] **Nhật ký OpenCut:** Ghi tóm tắt thay đổi vào mục `## Lịch sử thay đổi` trong `D:\AI\OPENCUT\README.md` theo đúng quy ước repo.
