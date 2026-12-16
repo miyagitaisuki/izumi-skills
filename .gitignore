@@ -1,0 +1,22 @@
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+
+# Python / Node local caches (if any skill includes helper scripts)
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Secrets (never commit)
+.env
+.env.*
+*token*
+*secret*
+*.key
