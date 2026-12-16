@@ -1,33 +1,55 @@
 ---
 name: kich-ban
-description: "Soạn file kịch bản bài giảng tiếng Nhật (.script.vi.txt hoặc .script.txt) chuẩn sư phạm cho hệ sinh thái IZUMI_STUDIO_RUST (izumi build & AivisSpeech/TextTS) với 3 vai chính thức Izumi (いずみ先生), Fumi, Hana kèm furigana 漢字{かな} và giải nghĩa tiếng Việt. Sử dụng khi người dùng yêu cầu viết kịch bản bài học tiếng Nhật, soạn script từ giáo trình (Minna no Nihongo, Try! N2, tiếng Nhật thương mại), tạo file .script.vi.txt, hoặc chuẩn hóa furigana."
+description: "Soạn và chuẩn hóa file kịch bản thoại bài giảng tiếng Nhật (.script.vi.txt hoặc .script.txt) chuẩn sư phạm cho hệ sinh thái IZUMI_STUDIO_RUST (izumi pipeline build & AivisSpeech/TextTS) với hệ thẻ vai [1]/[2]/[3] (mặc định dàn giọng Izumi/Fumi/Hana hoặc dàn nhân vật tùy biến), furigana 漢字{かな} và giải nghĩa tiếng Việt sau //. Sử dụng khi cần viết riêng file kịch bản thoại .script.vi.txt từ giáo trình (Minna no Nihongo, Try! N2, tiếng Nhật thương mại) hoặc chuẩn hóa furigana mà không cần dựng storyboard/Blender."
 ---
 # kich-ban
 
-Soạn kịch bản bài giảng tiếng Nhật dạng `.script.vi.txt` (hoặc `.script.txt`) từ nguồn giáo trình do người dùng cung cấp để đưa vào quy trình dựng video bằng **`izumi build`** (`IZUMI_STUDIO_RUST`) và đọc tự động bằng **AivisSpeech / TextTS**. Toàn bộ lời thoại TTS đọc bằng tiếng Nhật, phần giải nghĩa trên màn hình viết bằng tiếng Việt sau dấu `//`.
+Soạn kịch bản bài giảng tiếng Nhật dạng `.script.vi.txt` (hoặc `.script.txt`) từ nguồn giáo trình do người dùng cung cấp để đưa vào quy trình dựng video bằng **`izumi pipeline build`** (`IZUMI_STUDIO_RUST`) và đọc tự động bằng **AivisSpeech / TextTS**. Toàn bộ lời thoại TTS đọc bằng tiếng Nhật, phần giải nghĩa trên màn hình viết bằng tiếng Việt sau dấu `//`.
 
-## Khi nào sử dụng
+## 0. Thông tin quản trị (Governance & Agent Contract)
 
-- Người dùng yêu cầu tạo file kịch bản `.script.vi.txt` hoặc `.script.txt` cho bài học tiếng Nhật (Minna no Nihongo, Try! N2, tiếng Nhật thương mại).
-- Người dùng gửi danh sách từ vựng, điểm ngữ pháp, hoặc hội thoại từ giáo trình và muốn chuyển thành kịch bản giảng dạy chuẩn sư phạm.
-- Người dùng yêu cầu rà soát, chuẩn hóa furigana `漢字{かな}`, hoặc chỉnh sửa cấu trúc kịch bản trước khi chạy `izumi gate` / `izumi build`.
+- **Mục đích:** Chuẩn hóa cú pháp văn bản thoại `.script.vi.txt` (`[1]/[2]/[3]`, `[pause=...]`, `[sfx=...]`, furigana `漢字{かな}`, giải nghĩa sau `//`) và cấu trúc sư phạm 6 phần để TTS AivisSpeech/TextTS đọc chuẩn xác, không rớt gate ký tự hoặc sai cách đọc kanji.
+- **Type:** `Pipeline` (đọc giáo trình nguồn → soạn 6 phần sư phạm → gắn furigana `漢字{かな}` & `//` → kiểm tra cú pháp & chạy `izumi gate director`).
+- **Tái sử dụng (Reusability):** Áp dụng cho mọi khóa học tiếng Nhật (N5–N1, Minna no Nihongo, Try! N2, tiếng Nhật thương mại, hội thoại đời sống) và mọi dàn nhân vật 1–3 vai theo thẻ `[1]` (giáo viên/dẫn chuyện), `[2]` (học viên/đối thoại A), `[3]` (học viên/đối thoại B) — dàn Izumi/Fumi/Hana chỉ là cấu hình mặc định của kênh IZUMI.
+- **Tác động lên `IZUMI_STUDIO_RUST`:**
+  - *Giảm thời gian sản xuất:* `~45–55% (ước lượng)` thời gian soạn và rà soát tay kịch bản TTS tiếng Nhật kèm furigana + giải nghĩa tiếng Việt.
+  - *Giảm lỗi:* `~70–80% (ước lượng)` lỗi đọc sai âm kanji/rendaku trên AivisSpeech, lỗi lộ tiếng Việt vào luồng TTS, lỗi nhầm dấu `|` của QBank hoặc thiếu `[pause=5000]` ở câu luyện tập.
+  - *Tăng chất lượng đầu ra:* `~25–35% (ước lượng)` độ mượt nhịp đọc và tính sư phạm nhờ câu ngắn gọn cho TTS, tình huống trước công thức và nhịp nghỉ chuẩn.
+  - *Tự động hóa pipeline:* Tự động hóa kiểm tra cú pháp thoại đầu vào cho `izumi gate director` và `izumi pipeline build --dry-run` (tránh vòng sửa tay sau khi đã render audio).
+- **Overlap Audit:** Overlap `~25%` (`< 30%`, giữ riêng) với `director` (chỉ giao nhau ở quy tắc furigana `漢字{かな}` và ngôn ngữ Việt/Nhật; `kich-ban` chỉ làm file `.script.vi.txt` lẻ, còn `director` dựng trọn bộ `project.yaml`, `y-tuong.md`, `storyboard.json`, `blender_shots/*.json`). Overlap `0%` với `coder`, `builder`, `rigger`.
+- **Agent Contract:**
+  - `Input`: Dữ liệu giáo trình nguồn (từ vựng, ngữ pháp, hội thoại) + mã bài `<ma-bai>` + trình độ JLPT (N5–N1 / thương mại) + tùy chọn dàn vai `[1]/[2]/[3]`.
+  - `Output`: File `apps/opencut/lessons/<ma-bai>/<ma-bai>.script.vi.txt` (UTF-8 không BOM, LF) + bảng rà soát furigana/luyện tập + lệnh kiểm nhanh trên PowerShell 5.1.
+  - `Required Tools`: Công cụ ghi file (`write_file` / FxckMcp hoặc xuất khối text UTF-8), tùy chọn `izumi` CLI (`izumi gate director`, `izumi pipeline build --dry-run`) nếu chạy cục bộ.
+  - `Cost`: `$0` phí API ngoài (chỉ tốn token LLM của trợ lý).
+  - `Execution Time`: 2–5 phút/bài.
+- **Dependency Risk:** **Rất thấp (2/10)** — đầu ra là file văn bản thuần UTF-8 (`.script.vi.txt`), không phụ thuộc GPU hay dịch vụ ngoài; chỉ phụ thuộc `izumi` CLI nếu muốn chạy gate cục bộ.
+  - *Fallback:* Nếu không có kết nối FxckMcp/`izumi` CLI, xuất trọn vẹn nội dung file UTF-8 trong chat và tự rà soát thủ công theo mục "Rà soát kỹ thuật trước khi giao kết quả".
+- **Nguồn tham khảo (`Sources`):**
+  - [omer-metin/skills-for-antigravity — `video-scriptwriting/SKILL.md` (Apache-2.0)](https://github.com/omer-metin/skills-for-antigravity/blob/main/skills/video-scriptwriting/SKILL.md) — nguyên lý kịch bản video viết gọn theo nhịp nghe-nhìn, tôn trọng thời lượng từng câu, tách rõ phần nghe (TTS) và phần nhìn (màn hình).
+  - [skindhu/skind-skills — `educational-video-creator/SKILL.md` (MIT)](https://github.com/skindhu/skind-skills/blob/main/skills/educational-video-creator/SKILL.md) — cấu trúc kịch bản giải thích giáo dục chuẩn hóa cho pipeline TTS + video.
+  - SSOT nội bộ đối chiếu trên repo: `izumi-studio-rust/crates/izumi-gate/src/director.rs` & chuẩn furigana `漢字{かな}` của `IZUMI_STUDIO_RUST`.
+- **Khi nào dùng:** Khi cần soạn riêng file kịch bản thoại `.script.vi.txt` / `.script.txt` từ giáo trình, hoặc rà soát/chuẩn hóa furigana `漢字{かな}` cho bài học tiếng Nhật trước khi dựng video.
+- **Khi nào KHÔNG dùng:** Không dùng khi cần dựng trọn bộ đạo diễn gồm `project.yaml`, `storyboard.json`, `blender_shots/*.json` (dùng `director`), không dùng cho câu hỏi trắc nghiệm QBank dùng cú pháp `{漢字|かな}` (dùng `qbank-ra-de`), không dùng để viết `visuals.toml`/TSX (dùng `coder`).
+- **Ví dụ Input:** `Soạn file minna-13.script.vi.txt cho Minna no Nihongo Bài 13 (N5): ngữ pháp 〜がほしいです, 3 ví dụ, 1 hội thoại ngắn và 3 câu luyện tập kèm [pause=5000].`
+- **Ví dụ Output:** File `apps/opencut/lessons/minna-13/minna-13.script.vi.txt` UTF-8 (LF) đủ 6 mục (`## Mở bài` → `## Tổng kết`), 100% kanji N5 gắn `漢字{かな}`, 0 ký tự `|`, kèm lệnh `izumi gate director "apps/opencut/lessons/minna-13"`.
 
 ## Quy chuẩn kỹ thuật
 
 ### File và mã hóa
 
-- Thư mục đích: `lessons/<ma-bai>/` (ví dụ `lessons/minna-20/`, `lessons/biz-mail-ch4-2/`).
+- Thư mục đích: `apps/opencut/lessons/<ma-bai>/` (ví dụ `apps/opencut/lessons/minna-20/`, `apps/opencut/lessons/biz-mail-ch4-2/`).
 - Tên file: `<ma-bai>.script.vi.txt` (ưu tiên cho bài mới) hoặc `<ma-bai>.script.txt`.
 - Mã hóa: UTF-8 (không BOM), xuống dòng kiểu Unix (LF).
 - Không đặt văn bản tiếng Việt đứng riêng thành dòng trong file. Tiếng Việt chỉ xuất hiện sau dấu `//` trên các dòng lời thoại.
 
-### Nhân vật và thẻ điều khiển (Dàn giọng chính thức AivisSpeech)
+### Nhân vật và thẻ điều khiển (Hệ thẻ vai AivisSpeech / TextTS)
 
-Ba vai chính thức của kênh IZUMI:
+Hệ 3 vai chuẩn (mặc định của kênh IZUMI; có thể ánh xạ sang dàn nhân vật khác nếu dự án yêu cầu):
 
-- `[1]` Giáo viên **Izumi (`いずみ先生`)** — giảng bài, đọc từ vựng, giải thích ngữ pháp, đặt câu hỏi luyện tập, tổng kết.
-- `[2]` Nhân vật giao tiếp nam **Fumi (`ふみ`)** — tham gia hội thoại, đặt câu hỏi học viên.
-- `[3]` Nhân vật giao tiếp nữ **Hana (`はな`)** — tham gia hội thoại, đối đáp tình huống.
+- `[1]` Vai giáo viên / người dẫn chuyện (mặc định **Izumi — `いずみ先生`**) — giảng bài, đọc từ vựng, giải thích ngữ pháp, đặt câu hỏi luyện tập, tổng kết.
+- `[2]` Vai giao tiếp A (mặc định **Fumi — `ふみ`**) — tham gia hội thoại, đặt câu hỏi học viên.
+- `[3]` Vai giao tiếp B (mặc định **Hana — `はな`**) — tham gia hội thoại, đối đáp tình huống.
 
 Quy tắc dòng lệnh trong file:
 
@@ -84,12 +106,13 @@ Ví dụ:
    - Quét toàn bộ văn bản đảm bảo furigana `漢字{かな}` chuẩn ngữ cảnh, không có dấu `|`, không có dòng thẻ vai rỗng, không có câu tiếng Việt đứng ngoài `//`.
    - Kiểm tra câu hỏi luyện tập có `[pause=5000]` và mỗi câu chỉ có 1 đáp án đúng.
 
-4. Xuất kịch bản và hướng dẫn kiểm tra bằng `izumi` CLI:
-   - Xuất file `<ma-bai>.script.vi.txt` UTF-8 (LF) và kèm lệnh kiểm tra nhanh trên máy:
+4. Xuất kịch bản và hướng dẫn kiểm tra bằng `izumi` CLI (chạy từ gốc repo `D:\AI\izumi-studio-rust` trên Windows PowerShell 5.1, tách dòng kiểm `$LASTEXITCODE` thay cho `&&`):
+   - Xuất file `<ma-bai>.script.vi.txt` UTF-8 (LF) vào `apps/opencut/lessons/<ma-bai>/` và kèm lệnh kiểm tra nhanh:
 
-```bash
-izumi gate director lessons/<ma-bai>
-izumi build lessons/<ma-bai> --dry-run
+```powershell
+izumi gate director "apps/opencut/lessons/<ma-bai>"
+if ($LASTEXITCODE -ne 0) { throw "gate director failed" }
+izumi pipeline build "apps/opencut/lessons/<ma-bai>" --visuals toml --stage preview --dry-run
 ```
 
 ## Mẫu cấu trúc nhanh
