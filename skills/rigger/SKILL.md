@@ -88,6 +88,7 @@ Quy trình dựng, tự động rig 2.5D và điều khiển diễn xuất AI kh
 1. Cài và mở **PSD2Live Editor `>= v3.9.1`** (offline - bắt buộc từ v3.9.1 trở lên để có bản vá `#100` sửa `ParamArm*` khi bật modifier stack), bật **Settings -> MCP** (Streamable HTTP `/mcp` cổng `23871`, hoặc `tools/mcp_proxy.py`). Gọi `workspace_overview` -> `workspace_list_operations` -> `workspace_get_operation` (tên lệnh cụ thể cho Create Skeleton, `author_physics`, `author_compile`, và CLI export không GUI cần xác minh trực tiếp qua `workspace_list_operations` `[CHƯA XÁC MINH]`).
 2. Luôn chạy `workspace_preview_edits` kiểm tra `diagnostics.violations` (chặn `geometry_unsafe`) trước `workspace_apply_edits`.
 3. Định nghĩa đủ **10 biểu cảm `E01-E10`** (`E01` neutral .. `E10` wink), xuất `expressions_e01_e10.json`, dựng bộ clip lõi trên Izumi rồi áp Animation Templates sang Hana và Fumi -> biên dịch `.p2lrt` v2.
+4. **Kinh nghiệm thực chiến & Nghiệm thu bắt buộc:** Đọc `references/psd2live-mcp-and-moc3.md` (công thức Bezier `motion_put`, giải phẫu 15 chunk `.p2lrt`, bẫy `oral-cavity`/tên clip `STRS`) và chạy đủ 3 tầng kiểm tra của skill `visual-render-qc` trước khi kết luận `PASS`.
 
 ## 3. Diễn xuất AI Rust-First & Tích hợp (`izumi-avatar-core`)
 
