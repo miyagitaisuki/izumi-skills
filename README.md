@@ -1,40 +1,34 @@
-# izumi-skills
+# izumi-skills — Single Source of Truth (SSOT)
 
-**Single Source of Truth (SSOT)** cho toàn bộ bộ kỹ năng (`SKILL.md` + tài nguyên đi kèm) dùng chung giữa 3 trợ lý:
+Kho quản lý tập trung toàn bộ **38 skill đã chuẩn hóa** dùng chung cho 3 trợ lý:
+- **Nagi** (Gemini App — Cloud)
+- **Izumi** (Antigravity — Windows Local)
+- **Aoi** (Hermes Agent — Windows Local)
 
-- **Nagi** — Trợ lý trên Gemini App (Cloud) + bản gương trên **Composio Skills** (`miyagitaisuki_workspace`)
-- **Izumi** — Trợ lý Antigravity (Windows local)
-- **Aoi** — Bot Hermes Agent v1.0.2 (Windows local, `HERMES_HOME`)
+Mọi skill nằm phẳng tại `skills/<skill-name>/SKILL.md` (kèm `references/`, `rules/`, `assets/` nếu có). Các skill vendor mặc định của Hermes (~44 skill) đã được lọc bỏ.
 
-## Cấu trúc chuẩn trên nhánh `main`
+## 1. 18 Skill lõi dùng chung (Nagi + Izumi + Aoi + Composio Skills)
 
-```text
-izumi-skills/
-├── README.md
-├── .gitignore
-└── skills/
-    └── <skill-name>/
-        ├── SKILL.md          # Bắt buộc (YAML frontmatter: name, description + hướng dẫn)
-        ├── scripts/          # Tùy chọn
-        ├── references/       # Tùy chọn
-        └── assets/           # Tùy chọn
+| Nhóm | Skill | Ghi chú bản chuẩn |
+|---|---|---|
+| Quy trình & QC | `plan-care`, `dau-gau`, `can-than`, `con-do` | `con-do` đã hợp nhất đầy đủ 7 bước của Nagi + §2.5 Windows repo gate & §2.6 QC skill từ Aoi |
+| Sản xuất bài giảng IZUMI | `director`, `coder`, `builder`, `rigger`, `kich-ban`, `remotion-best-practices` | Chuẩn `IZUMI_STUDIO_RUST` Chặng 8+ (`STYLE-INVARIANTS.md`, 6 Native Moves, `LivingStageBackdrop`, Advisory PR #169/#172) |
+| Sprite nhân vật | `izumi-layered-sprite`, `izumi-sprite-generator` | Kèm `assets/anchor-7.png` và `references/` |
+| Lập trình & Nghiên cứu | `brainstorm-phan-mem`, `code-implementer`, `repo-auditor`, `rust-skills`, `lung-suc` | `rust-skills` dùng bản 426 dòng (thêm rule #5 + `references/vietnamese-text-normalization.md` & `image-cli-pipeline.md`) |
+| Khảo thí JLPT | `qbank-ra-de` | Quy trình QBank MCP + `textts` v2.0.0 + PTC |
+
+## 2. 20 Skill cục bộ (chỉ giữ trên GitHub cho Aoi & Izumi)
+
+- **10 skill từ Aoi (Hermes Local):** `agent-persona`, `ci-red-triage`, `composio`, `izumi-lesson-drive-import`, `izumi-lesson-runner`, `izumi-studio-rust-pr`, `izumi-talk-rules`, `local-gate-audit`, `repo-asset-diagnostic`, `tailnet-ops`.
+- **10 skill từ Izumi (Antigravity Local):** `1-clone-all`, `cmp`, `composio-cli`, `dep-loan`, `find-skills`, `grill-me`, `plll`, `supabase`, `supabase-postgres-best-practices`, `update-all`.
+
+## 3. Đồng bộ nhanh trên Windows (Aoi & Izumi)
+
+Clone hoặc cập nhật repo này về máy Windows, sau đó đồng bộ trực tiếp vào thư mục skill của Aoi và Izumi:
+
+```powershell
+# Cập nhật repo chuẩn từ GitHub
+git -C D:\AI\izumi-skills pull --ff-only
 ```
 
-> Lưu ý: Bản gương trên **Composio Skills** lưu duy nhất tệp `SKILL.md` (tối đa 64 KB/skill). Mọi script/tài nguyên cục bộ đi kèm được quản lý đầy đủ tại repo này.
-
-## Quy trình gộp ban đầu (đang thực hiện)
-
-1. **Nhánh `import/local-aoi-izumi`**: Aoi gom toàn bộ thư mục skill hiện có trên máy Windows (của Aoi và Izumi) đặt tạm vào:
-   - `staging/aoi/<skill-name>/...`
-   - `staging/izumi/<skill-name>/...`
-   rồi đẩy lên nhánh `import/local-aoi-izumi` và mở Draft PR vào `main`.
-2. **Đối chiếu 3 bên**: Nagi đọc Draft PR, so sánh diff giữa `staging/aoi/`, `staging/izumi/` và 16 skill hiện có của Nagi, lập bảng chênh lệch để thầy duyệt bản chuẩn nhất.
-3. **Chốt SSOT lên `main`**: Đưa toàn bộ bản đã duyệt vào `skills/<skill-name>/`, xóa thư mục `staging/`, sau đó:
-   - **Aoi & Izumi**: `git pull` repo này về máy local và trỏ thư mục skill về `skills/` (hoặc đồng bộ 1 chiều từ đây).
-   - **Composio Skills (`miyagitaisuki_workspace`)**: Nagi đẩy toàn bộ `skills/*/SKILL.md` lên làm bản gương đám mây.
-   - **Nagi (Gemini App)**: Cập nhật đồng bộ song song các skill gốc của Nagi khớp 100% với `main`.
-
-## Luật vận hành sau khi chốt
-
-- **Một nguồn sửa duy nhất:** Mọi thay đổi skill đều commit/PR vào `main` của `izumi-skills` trước, rồi mới đồng bộ ra máy local và Composio/Nagi.
-- **Không lưu bí mật:** Tuyệt đối không đưa API key, token, mật khẩu hoặc đường dẫn chứa thông tin nhạy cảm vào `SKILL.md`.
+Khi sửa hoặc nâng cấp bất kỳ skill nào, luôn sửa trên `miyagitaisuki/izumi-skills` (`main`) trước, rồi kéo về máy Windows và đồng bộ lên Nagi / Composio để tránh lệch phiên bản.
