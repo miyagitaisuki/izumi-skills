@@ -1,0 +1,49 @@
+# Rào Chắn TSX, Ranh Giới Remotion & 5 Luật Motion Định Lượng (`coder`)
+
+## 1. Bắt Buộc Nạp & Ranh Giới Dùng Remotion (`remotion-best-practices`)
+- **Bắt buộc nạp tuần tự trước khi viết `custom_scenes/*.tsx`:** Gọi `lookup_skills` cho `remotion-best-practices` trước; chỉ **sau khi đọc `SKILL.md`** mới gọi tuần tự `get_skill_resources` nạp `references/timing-and-motion.md` và `references/layout-and-text.md` (nạp thêm `references/media-and-sequencing.md` nếu TSX dùng `<Img>`/`<Sequence>`). **CẤM gọi `get_skill_resources` của `remotion-best-practices` song song với `lookup_skills`.** (Bỏ qua nếu bài không có `custom_scenes/*.tsx`.)
+- **Phạm vi áp dụng:** Chỉ dùng quy chuẩn markup, timing, sequencing, layout, typography, ảnh/video nền và đo chữ chống tràn.
+- **CẤM TUYỆT ĐỐI** sinh lệnh hoặc hướng dẫn chạy `npx remotion render`, `remotion bundle`, `remotion studio`, `npx remotion add`, dùng `<Interactive.*>`, hay cài thêm package trong thư mục con — toàn bộ preview và render đi duy nhất qua `izumi pipeline build` (do `@builder` vận hành).
+
+## 2. Rào Chắn Kỹ Thuật & An Toàn AST (`izumi gate coder`)
+- **Bắt buộc `export default <Component>;` ở cuối mỗi file `custom_scenes/*.tsx`:** Registry của Remotion import bằng default import (`import CustomScene_N from "..."`). Nếu chỉ viết `export const X` mà thiếu `export default X;`, `gate coder` và `tsc` hiện chưa chặn nhưng toàn bộ cảnh `custom_scene` sẽ crash lúc `dom audit` (`Missing custom_scene component` / `CUSTOM_SCENE_CRASH`). Luôn tự kiểm trước khi bàn giao (tự động bỏ qua nếu bài có 0 file `.tsx`):
+  - Windows PowerShell (từ thư mục bài học): `Get-ChildItem custom_scenes\*.tsx -ErrorAction SilentlyContinue | Where-Object { !(Select-String -Path $_.FullName -Pattern '^\s*export\s+(default\b|\{[^}]*\bas\s+default\b\})' -Quiet) }`
+  - Bash/Linux: `compgen -G "custom_scenes/*.tsx" >/dev/null && grep -LE '^[[:space:]]*export[[:space:]]+(default\b|\{[^}]*\bas\s+default\b\})' custom_scenes/*.tsx || true`
+- **Whitelist import & Export thật của `custom-kit.ts` (đã xác minh sau PR #168–#172):**
+  - Chỉ import từ `react`, `remotion`, `@remotion/*`, `custom-kit` (và `./sketch-kit` nếu repo bật). **0 unused import (`TS6133`)**. Khi viết `custom_scenes/*.tsx` trên Cloud (không đọc được `apps/opencut/apps/intro/package.json`), mặc định chỉ import từ `react`, `remotion`, `custom-kit`; chỉ dùng `@remotion/layout-utils`, `@remotion/media`, `@remotion/transitions` khi đã xác minh có trong `apps/opencut/apps/intro/package.json` và được AST gate cho phép.
+  - **Các export đã xác minh của `custom-kit.ts`:**
+    - *Token, màu & Ruby:* `C`, `FONT`, `SAFE`, `SERIF`, `SHORTS_SAFE`, `TONES`, `RubyText`, `RubyTextProps`, `CHANNEL_DNA`.
+    - *Frame & Tactile (`./kit/tactile`, PR #168 — 0 `<feTurbulence>`):* `CustomSceneFrame` (hỗ trợ `transparentBg?: boolean`, `tactile?: TactileKind` mặc định `"none"`), `CustomSceneFrameProps`, `TactileOverlay`, `TactileOverlayProps`, `TACTILE_PRESETS`, `TACTILE_TILE_SIZE_PX` (`256`), `TactileKind` (`"none" | "washi_grain" | "halftone_accent" | "blueprint_grid"`).
+    - *Motion helpers (`./kit/motion`, PR #168):* `IZUMI_MOTION`, `getCardEnterStyle`, `getAmbientBreath`, `seededRandom`, `buildSketchLinePath`, `calcCjkMinDisplaySecs`, `getStaggerDelay`, `getVerdictSlamStyle`, `hashSceneSeed`, `seededValue`.
+    - *6 Native Moves (`./archetypes`, PR #168):* `FocalSweepHighlight`, `GrammarTeardown`, `PaceLadderReveal`, `ProgressTickHud`, `VerbMotionCard`, `VerdictSlamPanel` (kèm các type `*Props` và item/tone types tương ứng).
+    - *Nền động dùng chung (`../stage`, PR #171/#172):* `LivingStageBackdrop`, `StageLightingProvider`, `useStageLighting`, `DEFAULT_STAGE_PRESETS`, `getStagePreset` (kèm các type `LivingStageBackdropProps`, `StageLightingState`, `StagePassAssets`, `StagePreset`, `StagePresetId`). Chỉ dùng cho cảnh bối cảnh (`vn`/`dialogue`/Intro/Outro), **CẤM** trên bảng ngữ pháp (`GrammarTeardown`, `VerdictSlamPanel`, `grammar`, `compare`, `chart`).
+  - **TUYỆT ĐỐI CẤM `import { CustomSceneShell } from "custom-kit"`** (gây lỗi `TS2305` và trùng tên với `apps/opencut/apps/intro/src/lesson/CustomSceneShell.tsx` vốn dùng API `sceneId`/`captionSafe`/`dim` kèm error boundary do `scenes.tsx` bọc sẵn). Khi cần khung bọc hỗ trợ `transparentBg` hoặc `tactile` cho custom scene, dùng **`CustomSceneFrame`** (từ `custom-kit`).
+- **Furigana bắt buộc:** Mọi chuỗi tiếng Nhật có `{furigana}` phải render qua `<RubyText />` từ `custom-kit` (và không đặt chữ số ASCII ngay trước `{kana}` trong props/dữ liệu truyền vào).
+- **Blacklist tuyệt đối:** Cấm `fs`, `node:*`, `path`, `child_process`, `os`, `http`, `https`, `net`, `fetch(`, `eval(`, `new Function`, `require(`, `dangerouslySetInnerHTML`, `Math.random(`, `setTimeout(`, `setInterval(`, `requestAnimationFrame(`.
+- **Responsive 16:9 & 9:16 (Nguồn chân lý chuẩn cho `custom_scenes/*.tsx`, chống `OVERLAP_COLLISION`):**
+  - Bắt buộc dùng `useVideoConfig()`, thêm `minWidth: 0, overflowWrap: "break-word"` cho mọi cột flex-row, và bật `lineBreak: "strict"` cho tiêu đề/thẻ tiếng Nhật để tránh rớt ký tự đơn lẻ (orphan wrap như chữ `い`).
+  - **16:9 có sprite 2D hiện** (không gắn `hide_sprite = true`): khóa toàn bộ khung nội dung vào đúng `safe_zone` `1320×752` (`paddingLeft: 60`, `paddingRight: 540`, `paddingTop: 36`, `paddingBottom: 292`; header thụt lề trái thêm `>= 170px`, tổng `>= 230px` từ mép trái để né logo góc trên trái) nhằm dừng hoàn toàn trước `vn-sprite-right` (`x ≈ 1406`) và phía trên hộp thoại phụ đề (`y ≈ 797`).
+  - **16:9 đã gắn `hide_sprite = true`**: được bỏ `paddingRight: 540`, nhưng **vẫn giữ `paddingBottom: 292`** nếu cảnh có hộp thoại/phụ đề ở đáy (và giữ thụt trái header `>= 230px` từ mép trái nếu có logo). Riêng layout `right_panel_640px` trên Blender shot: đặt bảng nội dung ở dải phải `width <= 640px`, truyền `transparentBg` cho **`CustomSceneFrame`** (engine tự bỏ lớp tối 54% để không làm tối nhân vật Blender), giữ `paddingBottom: 292`, chừa trống nửa trái cho nhân vật.
+  - **9:16 Shorts:** chừa vùng an toàn UI Shorts (`paddingTop >= 204`, `paddingBottom >= 644`, `paddingRight >= 204`, `paddingLeft >= 40`).
+- **Audit & tương phản:** Gắn `data-audit-role="primary-text"` / `"character"`, tương phản WCAG `>= 4.5:1`, cỡ chữ `>= 28px` (1080p), lấy màu **duy nhất từ `C` trong `custom-kit` / `DESIGN.md`** (xem Mục 5; cấm viết tay mã hex ngoài bảng `C` kể cả trong chuỗi CSS như `border`).
+
+## 3. 5 Luật Motion Định Lượng (Chống "AI Slop" — code mẫu xem `timing-and-motion.md`)
+1. **Cấm `linear` interpolation trần cho UI/card:** Dùng `spring()` hoặc easing mượt (`Easing.out(Easing.exp)` / `Easing.bezier(...)`), luôn khóa `extrapolateLeft: "clamp", extrapolateRight: "clamp"`.
+2. **Vào cảnh 3 thuộc tính (`fade + rise + scale`):** Tránh fade-in `opacity` đơn độc — kết hợp dịch chuyển nhẹ (`translateY` 12–24px) và scale nhẹ (`0.96 -> 1`) để có chiều sâu (hoặc dùng `getCardEnterStyle` / `getVerdictSlamStyle` từ `custom-kit`).
+3. **Lệch nhịp có chủ đích (Staggered Choreography):** Các thẻ/dòng/mục liên tiếp phải vào lệch nhau **3–6 frame** thay vì bật lên cùng một frame (có thể dùng `getStaggerDelay` từ `custom-kit`).
+4. **Không dán ảnh tĩnh phẳng:** Ảnh AI hoặc nền tĩnh trong `custom_scene` áp dụng Ken Burns nhẹ (zoom/pan tinh tế ~3–6% theo thời lượng cảnh) kèm lớp nền/vignette đồng bộ tông màu `DESIGN.md` (trừ cảnh shadowing gắn `allow_static = true`).
+5. **Nhịp neo theo `useCurrentFrame()` + `fps`:** Mọi mốc chuyển động phải tính từ `frame` và `fps` (từ `useVideoConfig()`), không đặt số frame cứng bỏ qua `fps` và không dùng timer trình duyệt.
+
+## 4. Cổng Kiểm Tra Tĩnh Thuần Rust (`coder` chạy từ `D:\AI\izumi-studio-rust`)
+1. `izumi gate director apps/opencut/lessons/<ten>`
+2. `izumi gate coder apps/opencut/lessons/<ten>` (đã gồm kiểm AST + typecheck `custom_scenes/*.tsx` qua `CODER_TSX_TSC` và 5 cảnh báo Advisory PR #169/#172, tự bỏ qua nếu bài có 0 file `.tsx`; không dùng `bunx tsc --noEmit` trần ở `apps/opencut/apps/intro` để chứng nhận `custom_scenes/*.tsx`)
+3. `izumi pipeline build apps/opencut/lessons/<ten> --visuals toml --stage preview --dry-run` (kiểm tra build plan an toàn, không chạy GPU/render)
+- *Pha sinh asset GPU, `--lookdev-sample`, build preview thật và `izumi gate score` bàn giao trọn vẹn sang skill **`@builder`**.*
+
+## 5. Luật Màu Hợp Nhất `1A + 2A` (Nguồn Chân Lý: `DESIGN.md` & `C` trong `theme.tsx`)
+- **Chỉ đi qua `C` (`DESIGN.md` Mục 2.1):** `C.navy` (`#1e3a8a`), `C.navySoft` (`#1d4ed8`), `C.sky` (`#dbeafe`), `C.mint` (`#d0fae5`), `C.check`, `C.checkText` (`#115e59`), `C.sun` (`#fef3c6`), `C.sunBorder`, `C.sunText` (`#92400e`), `C.redSoft` (`#fee2e2`), `C.redBorder` (`#fca5a5`), `C.redText` (`#b91c1c`), `C.ink` (`#0f172a`), `C.cream` (`#f8fafc`), `C.pink` (`#bfdbfe`), ngoại lệ `C.chalk` (`#2b3a33`) cho bảng phấn. **TUYỆT ĐỐI CẤM** viết tay mã hex (`#...`, kể cả trong chuỗi CSS shorthand như `1px solid #fca5a5` — phải viết `` `1px solid ${C.redBorder}` ``), ngoại trừ `#ffffff` nếu cần trắng thuần. **KHÔNG** tạo hay import `IZUMI_STYLE_TOKENS` tách rời khỏi `C`.
+- **Chống nền cam chữ đỏ & chuẩn CUD:**
+  - Cấm tuyệt đối nền cam/vàng ấm/hoàng hôn cho toàn cảnh hay thẻ lớn; cấm đặt chữ đỏ lên nền ấm.
+  - **2A — Tách hẳn ngữ pháp và lỗi sai:** Highlight ngữ pháp chính (`EC-01` & `[[...]]`) dùng ô đặc `C.navy` chữ trắng viền `C.sky` (trên bong bóng `C.navy` đảo thành ô `C.sky`); đỏ (`C.redText` trên `C.redSoft` + `×`) **chỉ** dùng cho lỗi sai (`EC-03`).
+  - **Trần màu nóng `<= 10%` vùng `safe_zone`** (tính trên `safe_zone` kể cả 9:16 Shorts) và bắt buộc ký hiệu phụ (`×` lỗi, `○`/`✓` đúng với `C.checkText` trên `C.mint`, `▲` bẫy JLPT với `C.sunText` trên `C.sun`).
+  - **Chữ & `<RubyText />` đè ảnh/mây sáng (`EC-06`):** luôn lót frosted card `rgba(248, 250, 252, 0.90)` + viền `C.pink`. Cảnh tối (`EC-07`) dùng `C.ink` + `C.cream`; bảng phấn (`EC-08`) dùng `C.chalk` + `C.cream` / `#fef08a`.
