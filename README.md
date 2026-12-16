@@ -1,6 +1,6 @@
 # izumi-skills — Single Source of Truth (SSOT)
 
-Kho quản lý tập trung toàn bộ **39 skill đã chuẩn hóa** dùng chung cho 3 trợ lý:
+Kho quản lý tập trung toàn bộ **38 skill đã chuẩn hóa** dùng chung cho 3 trợ lý:
 - **Nagi** (Gemini App — Cloud)
 - **Izumi** (Antigravity — Windows Local)
 - **Aoi** (Hermes Agent — Windows Local)
@@ -17,10 +17,10 @@ Mọi skill nằm phẳng tại `skills/<skill-name>/SKILL.md` (kèm `references
 | Lập trình & Nghiên cứu | `brainstorm-phan-mem`, `code-implementer`, `repo-auditor`, `rust-skills`, `lung-suc` | `rust-skills` dùng bản 426 dòng (thêm rule #5 + `references/vietnamese-text-normalization.md` & `image-cli-pipeline.md`) |
 | Khảo thí JLPT | `qbank-ra-de` | Quy trình QBank MCP + `textts` v2.0.0 + PTC |
 
-## 2. 20 Skill cục bộ (chỉ giữ trên GitHub cho Aoi & Izumi)
+## 2. 19 Skill cục bộ (chỉ giữ trên GitHub cho Aoi & Izumi)
 
 - **10 skill từ Aoi (Hermes Local):** `agent-persona`, `ci-red-triage`, `composio`, `izumi-lesson-drive-import`, `izumi-lesson-runner`, `izumi-studio-rust-pr`, `izumi-talk-rules`, `local-gate-audit`, `repo-asset-diagnostic`, `tailnet-ops`.
-- **10 skill từ Izumi (Antigravity Local):** `1-clone-all`, `cmp`, `composio-cli`, `dep-loan`, `find-skills`, `grill-me`, `plll`, `supabase`, `supabase-postgres-best-practices`, `update-all`.
+- **9 skill từ Izumi (Antigravity Local):** `cmp`, `composio-cli`, `dep-loan`, `find-skills`, `grill-me`, `plll`, `supabase`, `supabase-postgres-best-practices`, `update-all`.
 
 ## 3. Đồng bộ nhanh trên Windows (Aoi & Izumi)
 

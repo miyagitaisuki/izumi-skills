@@ -99,7 +99,6 @@ $AoiLocalSkills = @(
 )
 
 $IzumiLocalSkills = @(
-    "1-clone-all",
     "cmp",
     "composio-cli",
     "dep-loan",
