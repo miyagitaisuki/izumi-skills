@@ -1,6 +1,8 @@
 # Kinh nghiệm thực chiến: PSD2Live MCP, Bezier Keys & Giải phẫu `.p2lrt` v2.0
 
-Tài liệu đúc kết từ thực nghiệm trực tiếp trên `PSD2Live 3.11.0`, `IZUMI_RIG` (`p2l-runtime` MIT) và đối chiếu clean-room với `live2d-from-art` / `Rev2D`.
+Tài liệu đúc kết từ thực nghiệm trực tiếp trên `PSD2Live 3.11.0`, `IZUMI_RIG` (`p2l-runtime` MIT) và đối chiếu clean-room với:
+- [fifteen42/live2d-from-art](https://github.com/fifteen42/live2d-from-art) — No explicit license / All Rights Reserved (**CHỈ tham khảo quy trình/ý tưởng clean-room, CẤM copy code**).
+- [RevStudio/Rev2D](https://github.com/RevStudio/Rev2D) — No explicit license / All Rights Reserved (**CHỈ tham khảo tư duy đo dịch chuyển tọa độ/bounding-box số học clean-room, CẤM copy code**).
 
 ## 1. Streamable HTTP `/mcp` & Vận hành bộ nhớ
 - **Handshake chuẩn:** Endpoint là `POST http://127.0.0.1:<port>/mcp` (không phải `/`), bắt buộc kèm `Authorization: Bearer <token>` và `Accept: application/json, text/event-stream`. Gọi `initialize` lấy header `Mcp-Session-Id`, sau đó gửi `notifications/initialized` (trả `202`).
@@ -9,7 +11,7 @@ Tài liệu đúc kết từ thực nghiệm trực tiếp trên `PSD2Live 3.11.
 ## 2. CLI vs. MCP trong `PSD2Live 3.11.0`
 - **CLI `--mesh-spacing`:** Preset nội bộ gán `interiorDensity` riêng từng layer (`18/26/40`), nên đổi `--mesh-spacing 24` hay `64` ở CLI có thể cho `.moc3` byte-identical. Tuy nhiên CLI giữ chuẩn **`atlas 2048`**, **`physics: true`**, và **0 `IdTruncated`**.
 - **MCP `settings_update` & `modifier stack`:** Project import qua MCP dùng `modifier stack` nên `settings_update` sẽ bị chặn (`invalid_argument`). Dùng `workspace_apply_edits` với `layer_mesh_update` theo từng source layer (tránh đưa ID `modifier:m20:...` vào batch).
-- **Cảnh giác khi export từ MCP:** Bản MCP mặc định có thể xuất **`atlas 4096`**, **`physics flag false`** và **`MOC3 IdTruncated`** do ID modifier dài. Luôn kiểm tra `TEXR` (`<= 2048` theo `RT-08`) và `PHYS` (> 0 groups) ngay sau `project_export_target`.
+- **Cảnh giác khi export từ MCP:** Bản MCP mặc định có thể xuất **`atlas 4096`**, **`physics flag false`** và **`MOC3 IdTruncated`** do ID modifier dài. Luôn kiểm tra `TEXR` (**Studio offline `IZUMI_STUDIO_RUST`: `<= 2048px`**; **Live `IZUMI_TALK_RUST`: `<= 1024px`** để giữ ngân sách RAM WebView2 `< 50 MB` theo `RT-08`) và `PHYS` (`> 0` groups) ngay sau `project_export_target`.
 
 ## 3. Công thức chuyển `motion3.json` ↔ `MotionClip` keys (Cubic Bezier)
 `PSD2Live` không tự sinh tiếp tuyến khi nhận key thiếu handle (sẽ mặc định phẳng `[1/3, 0]`). Phải tính tường minh từ segment Cubic Bezier (`1`) của `.motion3.json`:

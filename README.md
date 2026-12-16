@@ -1,18 +1,18 @@
 # izumi-skills — Single Source of Truth (SSOT)
 
-Kho quản lý tập trung toàn bộ **40 skill đã chuẩn hóa** dùng chung cho 3 trợ lý:
+Kho quản lý tập trung toàn bộ **39 skill đã chuẩn hóa** dùng chung cho 3 trợ lý:
 - **Nagi** (Gemini App — Cloud)
 - **Izumi** (Antigravity — Windows Local)
 - **Aoi** (Hermes Agent — Windows Local)
 
 Mọi skill nằm phẳng tại `skills/<skill-name>/SKILL.md` (kèm `references/`, `rules/`, `assets/` nếu có). Các skill vendor mặc định của Hermes (~44 skill) đã được lọc bỏ.
 
-## 1. 20 Skill lõi dùng chung (Nagi + Izumi + Aoi + Composio Skills)
+## 1. 19 Skill lõi dùng chung (Nagi + Izumi + Aoi + Composio Skills)
 
 | Nhóm | Skill | Ghi chú bản chuẩn |
 |---|---|---|
-| Quy trình & QC | `plan-care`, `dau-gau`, `can-than`, `con-do`, `visual-render-qc` | `con-do` đã hợp nhất đầy đủ 7 bước của Nagi + §2.5 Windows repo gate & §2.6 QC skill từ Aoi; `visual-render-qc` kiểm 3 tầng (cấu trúc → pixel delta → vision cận cảnh) |
-| Sản xuất bài giảng IZUMI | `director`, `coder`, `builder`, `rigger`, `compositing-and-staging`, `kich-ban`, `remotion-best-practices` | Chuẩn `IZUMI_STUDIO_RUST` Chặng 8+ (`STYLE-INVARIANTS.md`, 6 Native Moves, `LivingStageBackdrop`, Advisory PR #169/#172); `compositing-and-staging` khóa framing bust-up & hòa sắc nhân vật–sân khấu |
+| Quy trình & QC | `plan-care`, `dau-gau`, `can-than`, `con-do`, `visual-render-qc` | `con-do` hợp nhất 7 bước + §2.5/§2.6; `visual-render-qc` (đã merge `compositing-and-staging`) chuẩn hóa 3 tầng QC + anime compositing từ `anime-compositing-skill` & `blender-skills` (MIT) |
+| Sản xuất bài giảng IZUMI | `director`, `coder`, `builder`, `rigger`, `kich-ban`, `remotion-best-practices` | Chuẩn `IZUMI_STUDIO_RUST` Chặng 8+; `builder` kèm `references/blender-lighting-and-framing.md` (MIT); `rigger` v1.5 kèm `references/psd2live-mcp-and-moc3.md` |
 | Sprite nhân vật | `izumi-layered-sprite`, `izumi-sprite-generator` | Kèm `assets/anchor-7.png` và `references/` |
 | Lập trình & Nghiên cứu | `brainstorm-phan-mem`, `code-implementer`, `repo-auditor`, `rust-skills`, `lung-suc` | `rust-skills` dùng bản 426 dòng (thêm rule #5 + `references/vietnamese-text-normalization.md` & `image-cli-pipeline.md`) |
 | Khảo thí JLPT | `qbank-ra-de` | Quy trình QBank MCP + `textts` v2.0.0 + PTC |
