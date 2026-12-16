@@ -1,8 +1,8 @@
 # Cú pháp `visuals.toml`, 5 Cảnh báo Advisory & 8 Bẫy Thực Chiến (`coder`)
 
-## 1. Quy chuẩn cú pháp `izumi.visuals.toml/1`
-- Dòng đầu bắt buộc: `schema = "izumi.visuals.toml/1"`. Tùy chọn: `outfit = "izumi_teacher"` / `"izumi_casual"`.
-- Mỗi cảnh là `[[scene]]` với `call = "vn" | "dialogue" | "practice" | "conv" | "custom_scene"`, hỗ trợ `id` ở mọi loại cảnh.
+## 1. Quy chuẩn cú pháp `izumi.visuals.toml/2`
+- Dòng đầu bắt buộc cho bài mới: `schema = "izumi.visuals.toml/2"` (`izumi.visuals.toml/1` chỉ giữ tương thích ngược bài cũ; **CẤM** `vislib.ops` hoặc `make_visuals.py`). Tùy chọn: `outfit = "izumi_teacher"` / `"izumi_casual"`.
+- Mỗi cảnh là `[[scene]]` với `call = "vn" | "dialogue" | "practice" | "conv" | "custom_scene"`, hỗ trợ `id`, `shot_card` (khớp 16 Shot Cards trong `catalog/shot_registry.json`, tra qua `izumi-mcp`: `list_shot_cards`/`get_shot_spec`) và `continuity_group` (chỉ miễn trừ lặp `A-A` cho chuỗi cảnh chung `stage_preset` hoặc `shot_card` sân khấu `living_stage_backdrop` / `stage_preset:*`).
 - Neo thời gian bằng `cue = <int>`, `until = <int>` (hoặc `span = [c0, c1]` cho `custom_scene`). **Cấm** giây cứng, hex màu tay, và viết `.visuals.json` bằng tay.
 - **Cờ & khóa cấp `[[scene]]` bắt buộc nhớ:**
   - `allow_static = true`: gắn trực tiếp trên `[[scene]]` cho cảnh luyện đọc/shadowing `> 8s` theo ghi chú của `storyboard.json` (đồng thời tắt Ken Burns trong `.tsx` tương ứng).
@@ -46,8 +46,13 @@
   - **Xử lý khi `storyboard.json` upstream lỡ chỉ định 1 trong 2 overlay này:** Tự động thay sang overlay an toàn (`washi_paper`, `grid_notebook`, `dust_particles`, `luminous_ribbon`) dạng `overlay = { kind = "..." }` và ghi rõ vào báo cáo bàn giao.
 - **CẤM TUYỆT ĐỐI (không hợp lệ trong `presets.rs`):** `cinema_letterbox` / `CinemaLetterbox` và các tên cũ (`sunbeam_diagonal`, `sparkle_dust`, `bokeh_*`, `light_leak_warm`).
 
-## 4. 5 Cảnh báo Advisory mới trong `izumi gate coder` (PR #169 & PR #172 — `Severity::Warning`)
-Các mã sau không chặn build cứng nhưng phải giữ sạch (0 Warning) khi tự kiểm và chạy `@con-do`:
+## 4. Cổng Chống Lặp Shot Card, `asset.lock.json` & 5 Cảnh báo Advisory trong `izumi gate coder`
+- **Cổng chống lặp `shot_card` & `stage_preset` (PR #187 — Error cứng cho bài `>= 6` cảnh, Warning cho bài `< 6` cảnh gồm Short `<= 4` cảnh):**
+  - `SHOT_REPEAT_CONSECUTIVE` / `STAGE_PRESET_REPEAT_CONSECUTIVE`: cấm lặp trực tiếp `A-A` ở 2 cảnh liền kề (`continuity_group` **chỉ miễn trừ cho `stage_preset` và `shot_card` sân khấu `living_stage_backdrop` / `stage_preset:*`**, không miễn trừ cho các `shot_card` thường).
+  - `SHOT_REPEAT_ABA` / `STAGE_PRESET_REPEAT_ABA`: cấm mẫu `A-B-A` (quay lại cùng 1 `shot_card` / `stage_preset` ngay sau 1 cảnh xen giữa).
+  - `SHOT_REPEAT_DOMINANCE` / `STAGE_PRESET_REPEAT_DOMINANCE`: cấm 1 `shot_card` (dùng `>= 2` lần) chiếm `> 40%` tổng số cảnh của bài (`scenes.len()`).
+- **Kiểm tra `asset.lock.json` (`sha2`, PR #186):** Thiếu hoặc lệch hash lockfile là Warning ở `preview` và **Error cứng** ở `final`.
+- **5 Cảnh báo Advisory (`Severity::Warning`, PR #169 & PR #172) phải giữ sạch (0 Warning):**
 1. **`CODER_BGM_DUCK_OUT_OF_RANGE`**: `bgm_duck_before_ms` ngoài khoảng `0..=1000` (khuyến nghị `350..=600` ms theo `STYLE-INVARIANTS.md` §7).
 2. **`CODER_SFX_SNAP_INVALID`**: `sfx_snap_frame < 0`.
 3. **`CODER_CJK_READCHECK_SHORT`**: `anchor.duration_s` (hoặc `duration_s`) ngắn hơn `max(2.5, cjk_chars / 4.5 + 1.5)` giây cho chữ Nhật trong `question` hoặc `props` (`jp`, `rule`, `text`, `verdict`, `headline`).
