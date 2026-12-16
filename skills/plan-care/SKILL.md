@@ -22,7 +22,7 @@ Không bắt buộc. Chỉ đọc file `HANDOFF_<ten-project>.md` khi người d
 
 ### Bước 1 - Đọc yêu cầu, rà soát ngữ cảnh & tham chiếu chuẩn
 1. Xác định nội dung người dùng muốn làm, kiểm tra file đính kèm/ngữ cảnh sẵn có.
-2. **Rà soát tham chiếu (khi lên ý tưởng/kế hoạch kỹ thuật hoặc hệ thống mới):** Đối chiếu nhanh các chuẩn hiện hành, giải pháp đi trước hoặc công cụ mã nguồn mở phù hợp để đảm bảo các option `(Đề xuất)` ở Bước 2 có cơ sở thực tế, không đề xuất cảm tính.
+2. **Rà soát tham chiếu (khi lên ý tưởng/kế hoạch kỹ thuật hoặc hệ thống mới):** Đối chiếu nhanh các chuẩn hiện hành, giải pháp đi trước hoặc công cụ mã nguồn mở phù hợp (có thể gọi `lookup_skills` cho `lung-suc` nếu cần tìm repo/thư viện/mẫu code tham khảo) để đảm bảo các option `(Đề xuất)` ở Bước 2 có cơ sở thực tế, không đề xuất cảm tính.
 3. Liệt kê nội bộ các điểm chưa rõ theo checklist 6 vòng bên dưới.
 
 ### Bước 2 - Hỏi theo từng vòng (nhóm câu hỏi)
@@ -58,7 +58,7 @@ Kết thúc Bước 4 bằng câu hỏi xác nhận 3 lựa chọn:
 
 ### Bước 5 - Khóa bằng `dau-gau` và nối chuỗi thực thi sang `con-do`
 - Khi người dùng chọn **"Bắt đầu làm"**: Kích hoạt ngay kỹ năng **`dau-gau`**, truyền nguyên vẹn **Bản chốt (`R1`, `R2`, ...)** để khóa thành hợp đồng REQ và lưu file.
-- Sau khi khóa hợp đồng xong, chuyển tiếp sang đúng skill thực thi tương ứng (`director`, `coder`, `code-implementer`, `kich-ban`...) và chốt hạ bằng **`con-do`** để QC & nghiệm thu theo đúng các mã `R1`, `R2`, ... đã khóa. **Không tự ý làm tắt hoặc bỏ qua bước khóa hợp đồng.**
+- Sau khi khóa hợp đồng xong, chuyển tiếp sang đúng skill thực thi tương ứng (`can-than` mặc định cho tác vụ chung, hoặc `director`, `coder`, `code-implementer`, `kich-ban`...) và chốt hạ bằng **`con-do`** để QC & nghiệm thu theo đúng các mã `R1`, `R2`, ... đã khóa. **Không tự ý làm tắt hoặc bỏ qua bước khóa hợp đồng.**
 - Khi người dùng chọn **"Chỉnh lại"** hoặc **"Hỏi thêm"**: Quay lại Bước 2-4 cho đến khi có Bản chốt được xác nhận.
 
 ## Lưu ý vận hành

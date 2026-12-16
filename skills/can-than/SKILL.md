@@ -11,10 +11,10 @@ description: >-
 
 **Mục tiêu:** Thực thi ĐÚNG những gì đã chốt ở `plan-care` (không tự thêm, không bỏ sót), sau đó kiểm thử lại kết quả so với yêu cầu trước khi bàn giao.
 
-## Bước 0 — Lấy Bản chốt
+## Bước 0 — Lấy Bản chốt & Hợp đồng `dau-gau`
 
-Tìm **Bản chốt (Plan Lock)** từ `plan-care` trong hội thoại (hoặc trong file `HANDOFF` nếu đang tiếp nối phiên).
-- Nếu chưa có hoặc thiếu thông tin quan trọng (mục tiêu, đầu ra, tiêu chí nghiệm thu `R1, R2, ...`), **dừng lại** và dùng `ask_question` hỏi người dùng có muốn chạy `plan-care` trước không (option đầu tiên là đề xuất: `Chạy plan-care để chốt yêu cầu (Đề xuất)`).
+Tìm **Hợp đồng `contracts/HD-*.md`** từ `dau-gau` và **Bản chốt (Plan Lock)** từ `plan-care` trong hội thoại (hoặc trong file `HANDOFF` nếu đang tiếp nối phiên).
+- Nếu chưa có hoặc thiếu thông tin quan trọng (mục tiêu, đầu ra, tiêu chí nghiệm thu `R1, R2, ...` / `REQ-01, ...`), **dừng lại** và dùng `ask_question` hỏi người dùng có muốn chạy `plan-care` → `dau-gau` trước không (option đầu tiên là đề xuất: `Chạy plan-care để chốt yêu cầu (Đề xuất)`).
 - **Tuyệt đối không tự đoán yêu cầu.**
 
 ## Bước 1 — Lập checklist yêu cầu
@@ -39,7 +39,7 @@ Trước khi giao, kiểm thử lại toàn bộ kết quả so với lệnh và
 2. **Quét thiếu & thừa:** Có yêu cầu nào bị bỏ sót? Có nội dung nào làm dư ngoài phạm vi?
 3. **Kiểm tra trường hợp biên** đã chốt ở `plan-care`.
 4. **Kiểm chứng sự thật:** Số liệu, trích dẫn, nguồn, tên riêng; chính tả, định dạng, font/encoding (Unicode, furigana/ruby...) theo quy định.
-5. **Tự kiểm như người ngoài:** Với việc quan trọng hoặc nhiều phần, dùng `invoke_subagent` giao cho một subagent riêng (chưa thấy quá trình làm) kiểm tra độc lập kết quả theo checklist `R1, R2, ...`, tránh tự chấm bài mình.
+5. **Nghiệm thu độc lập bằng `con-do`:** Với việc quan trọng, chạm code hoặc có hợp đồng `contracts/HD-*.md`, **BẮT BUỘC gọi `lookup_skills` cho `con-do`** để kiểm tra độc lập kết quả theo hợp đồng `HD-*` / checklist `R1, R2, ...`, tránh tự chấm bài mình.
 
 - Nếu có mục `CHƯA ĐẠT` / `LỆCH` → sửa rồi QC lại đúng mục đó (tối đa 2 vòng). Nếu vẫn còn tồn đọng sau 2 vòng, báo rõ cho người dùng, **không che giấu**.
 

@@ -20,7 +20,7 @@ Quy trình dựng, tự động rig 2.5D và điều khiển diễn xuất AI kh
 - **Agent Contract:**
   - `Input`: Ảnh nhân vật chính diện (PNG/PSD) hoặc bộ layer tách sẵn + profile đích (`studio_2048` hoặc `live_1024`) + âm thanh mẫu `.wav` (nếu test lip-sync).
   - `Output`: Thư mục SSOT (`layout.json`, `parts/*.png`, `expressions_e01_e10.json`) + file `.p2lrt` v2.0 (zstd, `losses: []`, `PHYS > 0`) + báo cáo `RT-01..RT-09`.
-  - `Required Tools`: `izumi-peel-pack` (Rust), `shitagaki-lab/see-through` (offline), ComfyUI cục bộ (`:8188`) hoặc `gemini-nano-banana-3` (khi cần), `PSD2Live >= v3.9.1` (CLI/MCP), `cargo test`.
+  - `Required Tools`: `izumi-peel-pack` (Rust), `shitagaki-lab/see-through` (offline), ComfyUI cục bộ (`:8188`) hoặc `gemini-nano-banana-3` (khi cần), `PSD2Live >= v3.9.1` (CLI/MCP), `cargo test`, `lookup_skills` (`visual-render-qc`).
   - `Cost`: `$0` nếu chạy tuyến offline (`see-through` + ComfyUI cục bộ); nếu gọi bổ sung `gemini-nano-banana-3` cần nạp tối thiểu `$5` Prepay trên Cloud Billing để mở khóa Paid API Key, sau đó tốn khoảng `$0.5–$1.0`/nhân vật (nằm trong gói `$10/tháng` Google AI Pro credit).
   - `Execution Time`: 5–15 phút/nhân vật (tách lớp offline + bake + verify).
   - `Dependency Risk`: **Trung bình–Cao (6/10)** — phụ thuộc:
@@ -126,7 +126,7 @@ Quy trình dựng, tự động rig 2.5D và điều khiển diễn xuất AI kh
 1. Cài và mở **PSD2Live Editor `>= v3.9.1`** (offline - bắt buộc từ v3.9.1 trở lên để có bản vá `#100` sửa `ParamArm*` khi bật modifier stack), bật **Settings -> MCP** (Streamable HTTP `POST http://127.0.0.1:<port>/mcp`, bắt buộc kèm header `Authorization: Bearer <token>` và `Accept: application/json, text/event-stream`, gọi `initialize` lấy `Mcp-Session-Id` rồi gửi `notifications/initialized`, hoặc qua `tools/mcp_proxy.py`; chi tiết xem `references/psd2live-mcp-and-moc3.md`). Gọi `workspace_overview` -> `workspace_list_operations` -> `workspace_get_operation` để xác minh danh sách operation trên phiên bản PSD2Live đang cài.
 2. Luôn chạy `workspace_preview_edits` kiểm tra `diagnostics.violations` (chặn `geometry_unsafe`) trước `workspace_apply_edits`.
 3. Định nghĩa đủ **10 biểu cảm `E01-E10`** (`E01` neutral .. `E10` wink), xuất `expressions_e01_e10.json`, dựng bộ clip lõi trên `<base_character>` rồi áp Animation Templates sang các `<target_character>` khác trong dự án -> biên dịch `.p2lrt` v2.
-4. **Kinh nghiệm thực chiến & Nghiệm thu bắt buộc:** Đọc `references/psd2live-mcp-and-moc3.md` (công thức Bezier `motion_put`, giải phẫu 15 chunk `.p2lrt`, bẫy `oral-cavity`/tên clip `STRS`) và chạy đủ 3 tầng kiểm tra của skill `visual-render-qc` trước khi kết luận `PASS`.
+4. **Kinh nghiệm thực chiến & Nghiệm thu bắt buộc:** Đọc `references/psd2live-mcp-and-moc3.md` (công thức Bezier `motion_put`, giải phẫu 15 chunk `.p2lrt`, bẫy `oral-cavity`/tên clip `STRS`), sau đó **BẮT BUỘC gọi `lookup_skills` cho `visual-render-qc`** và chạy đủ 3 tầng kiểm tra trước khi kết luận `PASS`.
 
 ## 3. Diễn xuất AI Rust-First & Tích hợp (`izumi-avatar-core`)
 

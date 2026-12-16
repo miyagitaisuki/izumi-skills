@@ -22,6 +22,7 @@ Kỹ năng triển khai và chỉnh sửa mã nguồn phần mềm có kỷ lu�
    - **Chế độ bàn giao (Cloud/thiếu quyền ghi local):** Tạo các file mã nguồn hoàn chỉnh hoặc bản vá (patch/diff) gọn sạch kèm hướng dẫn áp dụng và lệnh kiểm chứng trên máy cục bộ.
 
 2. Đọc kỹ đặc tả/lộ trình nâng cấp cùng toàn bộ file mã nguồn liên quan và các nơi gọi hàm (callers) trước khi sửa bất kỳ dòng code nào.
+   - **Nạp skill chuyên môn khi chạm đúng ngôn ngữ/framework:** Chạm `.rs` hoặc `Cargo.toml` → gọi `lookup_skills` cho **`rust-skills`**; chạm component Remotion TSX trong `apps/intro` → gọi `lookup_skills` cho **`remotion-best-practices`**.
 3. Liệt kê rõ 3 yếu tố trước khi viết code:
 
    - **Phạm vi file sẽ thay đổi:** Chính xác các file cần thêm hoặc sửa.
@@ -53,7 +54,7 @@ Kỹ năng triển khai và chỉnh sửa mã nguồn phần mềm có kỷ lu�
 1. **Khi repo đã có bộ test:** Viết mới hoặc cập nhật unit test / smoke test bao phủ cả luồng chạy chính (happy path) và các trường hợp biên quan trọng, rồi chạy thực tế test, kiểm tra kiểu dữ liệu (typecheck), linter hoặc lệnh build để đảm bảo không phát sinh lỗi hồi quy.
 2. **Khi repo chưa có test framework:** Tạo một smoke test tối thiểu (ví dụ script kiểm tra độc lập bằng thư viện chuẩn) để xác minh logic vừa triển khai thay vì bỏ trống phần kiểm thử.
 3. **Khi không thể chạy test trực tiếp** (ở chế độ bàn giao hoặc phụ thuộc dịch vụ/GPU cục bộ như TTS, render, DB cục bộ): Chạy kiểm tra cú pháp tĩnh ở mức tối đa có thể, nêu rõ giới hạn môi trường và cung cấp chính xác chuỗi lệnh để người dùng chạy xác minh trên máy cục bộ.
-4. **Tự động chạy `con-do` trước khi bàn giao (bắt buộc):** Ngay sau khi viết xong code/patch, tự động chạy vòng QC `con-do` (Verify-First + săn edge cases + kiểm guardrails/CI) và **áp dụng ngay bản vá cho mọi Blocker/Warning** trước khi xuất gói bàn giao cuối hoặc tải lên Drive (chỉ bỏ qua nếu người dùng yêu cầu rõ không chạy).
+4. **Tự động chạy `con-do` trước khi bàn giao (bắt buộc):** Ngay sau khi viết xong code/patch, gọi `lookup_skills` cho **`con-do`**, chạy vòng QC độc lập (Verify-First + săn edge cases + kiểm guardrails/CI) và **áp dụng ngay bản vá cho mọi Blocker/Warning** trước khi xuất gói bàn giao cuối hoặc tải lên Drive (chỉ bỏ qua nếu người dùng yêu cầu rõ không chạy).
 
 ### Bước 4: Bàn giao thay đổi rõ ràng
 

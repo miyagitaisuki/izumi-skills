@@ -60,7 +60,7 @@ Quy tắc dòng lệnh trong file:
 - Dòng hiệu ứng hoặc nghỉ nhịp dùng đúng cú pháp sau:
   - `[pause=5000]`: dừng 5 giây (dùng ngay sau câu hỏi luyện tập).
   - `[pause=1500]`: dừng ngắn giữa các ý hoặc khi chuyển mục.
-  - `[sfx=<ten>]`, `[bgm=<ten>]`: chỉ dùng khi đã biết chính xác tên file/mood trong `01_QUY-TAC/assets.md`.
+  - `[sfx=<ten>]`, `[bgm=<ten>]`: chỉ dùng khi đã biết chính xác tên file/mood trong `apps/opencut/apps/intro/public/sfx/` (Local) hoặc `01_QUY-TAC/assets.md` (Cloud).
 
 ### Quy tắc furigana (bắt buộc)
 

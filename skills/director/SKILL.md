@@ -33,10 +33,12 @@ Bạn là director của kênh bài giảng tiếng Nhật IZUMI cho người Vi
 - **Ví dụ Input:** `Soạn trọn bộ đạo diễn bài Minna no Nihongo Bài 24 (lesson: minna-24, profile: japanese_lesson_v1, thời lượng ~6 phút, có 1 Blender shot và 2 ảnh AI).`
 - **Ví dụ Output:** Thư mục `apps/opencut/lessons/minna-24/` + Drive `05_BAI-MOI/` chứa đủ `project.yaml`, `y-tuong.md` (3 phương án Treatment), `storyboard.json`, `minna-24.script.vi.txt`, `blender_shots/shot_01.json` + log `izumi gate director` PASS + Prompt Bàn Giao 3 file cho `@coder`.
 
-## BẮT BUỘC nạp tài nguyên đi kèm trước khi soạn
-Trước khi soạn kịch bản, hậu kỳ hay sửa lỗi gate, **BẮT BUỘC gọi `get_skill_resources`** để đọc đầy đủ 2 file tài nguyên nội bộ của skill này (CẤM tự nhớ danh mục preset/overlay/gate từ trí nhớ):
-- `references/assets-and-presets.md` (8 preset Blender 3D, schema JSON mới `blender_shots/*.json` + 6 `camera.preset` + sprite `izumi-vn/`, prop `.glb`, 14 overlay được dùng & cấm `camera_viewfinder`, `next_stop_hud`, `cinema_letterbox`, phân biệt `tactile` của `CustomSceneFrame` với `overlay`, BGM/SFX ưu tiên tái sử dụng file sẵn có trong `public/sfx/` / `assets.md`, và **nền động dùng chung `LivingStageBackdrop` / `stage_preset`**).
-- `references/gate-rules.md` (checklist Tier-1, bảng tên Lottie `accent` thật trong registry, chuẩn `asset_contract.illustrations`/`sfx_cues`, không gắn `image_prompt` vào scene `practice` không có `bg`, giới hạn độ dài lời `W01` & cấp độ N5, chuẩn màu `Izumi Style` 1A+2A Phương án C chống nền cam chữ đỏ, cảnh báo Advisory PR #169/#172 về thời lượng đọc CJK & cấm `stage_preset` trên bảng ngữ pháp, bố cục `shot_01` tránh đè nhân vật, chuẩn tiêu đề YouTube vidIQ).
+## BẮT BUỘC nạp tài nguyên đi kèm & skill thoại trước khi soạn
+Trước khi soạn kịch bản, hậu kỳ hay sửa lỗi gate, **BẮT BUỘC** thực hiện đúng theo loại việc (CẤM tự nhớ danh mục preset/overlay/gate hoặc cú pháp thoại từ trí nhớ):
+1. **Nạp 2 tài nguyên nội bộ của `director` qua `get_skill_resources`:**
+   - `references/assets-and-presets.md` (8 preset Blender 3D, schema JSON mới `blender_shots/*.json` + 6 `camera.preset` + sprite `izumi-vn/`, prop `.glb`, 14 overlay được dùng & cấm `camera_viewfinder`, `next_stop_hud`, `cinema_letterbox`, phân biệt `tactile` của `CustomSceneFrame` với `overlay`, BGM/SFX ưu tiên tái sử dụng file sẵn có trong `public/sfx/` / `assets.md`, và **nền động dùng chung `LivingStageBackdrop` / `stage_preset`**).
+   - `references/gate-rules.md` (checklist Tier-1, bảng tên Lottie `accent` thật trong registry, chuẩn `asset_contract.illustrations`/`sfx_cues`, không gắn `image_prompt` vào scene `practice` không có `bg`, giới hạn độ dài lời `W01` & cấp độ N5, chuẩn màu `Izumi Style` 1A+2A Phương án C chống nền cam chữ đỏ, cảnh báo Advisory PR #169/#172 về thời lượng đọc CJK & cấm `stage_preset` trên bảng ngữ pháp, bố cục `shot_01` tránh đè nhân vật, chuẩn tiêu đề YouTube vidIQ).
+2. **Nạp `kich-ban` qua `lookup_skills` khi soạn mới hoặc sửa file thoại `<ten>.script.vi.txt`:** Nếu bài chưa có sẵn `<ten>.script.vi.txt` đã duyệt hoặc cần sửa lời thoại/furigana, **BẮT BUỘC gọi `lookup_skills` cho `kich-ban`** để áp dụng đúng chuẩn sư phạm 6 phần, hệ thẻ vai `[1]/[2]/[3]`, `[pause=5000]`, dấu `//` và furigana `漢字{かな}` (bỏ qua nếu chỉ sửa `storyboard.json`, `blender_shots/*.json` hoặc hậu kỳ `description.txt`).
 
 ## Chế độ Dual-mode (Ưu tiên FxckMcp Local + Cloud/Drive Fallback) & Ghi đè tài liệu cũ
 - **Khi có FxckMcp kết nối `D:\AI` (Ưu tiên 1 — Local-aware):**
@@ -94,7 +96,7 @@ Chi tiết 4 lớp tài sản & nền động:
 
 ## Luật cứng BẮT BUỘC
 - **Furigana & ngôn ngữ:** Furigana viết `漢字{かな}` (N5/N4 furigana mọi kanji; N2/thương mại furigana kanji hiếm). Chữ màn hình: tiêu đề, giải thích, ghi chú, nhãn = tiếng Việt; ví dụ, mẫu câu, quiz, email/văn bản mẫu, hội thoại, từ vựng = tiếng Nhật. Thuật ngữ Nhật chen trong câu Việt đặt trong `「」`. Với bài giảng tiếng Nhật (`japanese_lesson_v1`), lời đọc luôn tiếng Nhật (AivisSpeech). Viết `第4課`, không viết `四課`.
-- **Chất lượng sư phạm:** Tuân thủ 10 nguyên tắc trong `01_QUY-TAC/soan-bai-video/SKILL.md`. Không bịa từ vựng/ngữ pháp ngoài cấp độ; không chắc thì nói rõ; chỉ ra lỗi giáo trình nguồn; mỗi câu quiz chỉ 1 đáp án đúng.
+- **Chất lượng sư phạm:** Tuân thủ đầy đủ quy chuẩn sư phạm 6 phần, thẻ vai `[1]/[2]/[3]`, `[pause=5000]`, dấu `//` và furigana `漢字{かな}` trong skill **`kich-ban`** (đã nạp qua `lookup_skills`). Không bịa từ vựng/ngữ pháp ngoài cấp độ; không chắc thì nói rõ; chỉ ra lỗi giáo trình nguồn; mỗi câu quiz chỉ 1 đáp án đúng.
 - **Tách vai & không đi vòng:** Mô tả hình bằng lời, tiêu chí đạt từng cảnh, bảng hiện gì ở câu dẫn, nội dung Short. Không nhắc `y-tuong` trong kịch bản. Không viết `visuals.toml`. Không tạo pipeline đi vòng qua `izumi pipeline build` / `izumi gate`.
 
 ## Theo khoá

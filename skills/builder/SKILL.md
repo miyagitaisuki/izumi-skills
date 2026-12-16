@@ -19,7 +19,7 @@ Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & c
 - **Agent Contract:**
   - `Input`: Thư mục bài học `apps/opencut/lessons/<ten>/` (đủ `project.yaml`, `storyboard.json`, `visuals.toml`, `custom_scenes/*.tsx`) hoặc file `.blend` sân khấu.
   - `Output`: Stage passes VP9 alpha, ảnh `imeji-images/`, SFX `public/sfx/`, `build/assets2b_manifest.json`, frame `_preview_lookdev/` và video preview/final + điểm `izumi gate score`.
-  - `Required Tools`: `izumi` CLI, Blender 4.x/5.x, ComfyUI (`:8188`), `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
+  - `Required Tools`: `izumi` CLI, `lookup_skills` (`visual-render-qc`), Blender 4.x/5.x, ComfyUI (`:8188`), `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
   - `Cost`: `$0` (chạy cục bộ; chỉ tốn token nếu dùng Vision cloud).
   - `Execution Time`: 2–10 phút/bài (Lookdev sample < 1 phút; build full 3–8 phút).
   - `Dependency Risk`: **Trung bình (5/10)** — phụ thuộc Blender local, ComfyUI `:8188`, `imeji :8002`, `textts .venv` và Chromium.
@@ -101,7 +101,7 @@ izumi pipeline build "apps/opencut/lessons/<ten>" --list-steps
 izumi pipeline build "apps/opencut/lessons/<ten>" --visuals toml --stage preview --from <step_name>
 ```
 
-- **Soi thị giác & Chấm điểm:** Kiểm tra `01-title`, cắt `<rt>`, tràn chữ, tỷ lệ vùng cháy sáng/luma vượt ngưỡng trên khung hình (kiểm qua `izumi gate score` và skill `visual-render-qc`) ở cả 16:9 và 9:16; sau đó chạy `izumi gate score "apps/opencut/lessons/<ten>"` **từ thư mục gốc repo/worktree hiện hành** để nhận đúng `anchors_dir`.
+- **Soi thị giác & Chấm điểm:** Gọi `lookup_skills` cho **`visual-render-qc`** và chạy đủ 3 tầng nghiệm thu (kiểm `01-title`, cắt `<rt>`, tràn chữ, tỷ lệ vùng cháy sáng/luma vượt ngưỡng ở cả 16:9 và 9:16); sau đó chạy `izumi gate score "apps/opencut/lessons/<ten>"` **từ thư mục gốc repo/worktree hiện hành** để nhận đúng `anchors_dir` trước khi chốt `PASS`.
 
 ## Các bẫy cần tránh
 
