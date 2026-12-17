@@ -76,7 +76,7 @@ izumi pipeline assets2b "apps/opencut/lessons/<ten>" --skip-images
 
 - Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang đường dẫn ảnh thật `imeji-images/<ten_file>.png`, và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
 - Ghi đầy đủ 1-1 ảnh và SFX thật vào `build/assets2b_manifest.json` (theo schema bài mẫu đã build như `minna-22`) để giải `CODER_ASSET_CONTRACT_EARLY`, và cập nhật khóa `asset.lock.json` (`sha2`) bằng `izumi migrate "apps/opencut/lessons/<ten>" --update-lock` (lệch/thiếu lockfile là Warning ở `preview` và **Error cứng** ở `final`).
-- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 18 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
+- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 19 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
 
 ### 5. Kỷ luật VRAM R12 & Khởi động `textts`
 

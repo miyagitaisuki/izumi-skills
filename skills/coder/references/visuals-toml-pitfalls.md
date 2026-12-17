@@ -2,7 +2,7 @@
 
 ## 1. Quy chuẩn cú pháp `izumi.visuals.toml/2`
 - Dòng đầu bắt buộc cho bài mới: `schema = "izumi.visuals.toml/2"` (`izumi.visuals.toml/1` chỉ giữ tương thích ngược bài cũ; **CẤM** `vislib.ops` hoặc `make_visuals.py`). Tùy chọn: `outfit = "izumi_teacher"` / `"izumi_casual"`.
-- Mỗi cảnh là `[[scene]]` với `call = "vn" | "dialogue" | "practice" | "conv" | "custom_scene"`, hỗ trợ `id`, `shot_card` (khớp **18 Shot Cards** trong `catalog/shot_registry.json`, tra qua `izumi-mcp`: `list_shot_cards`/`get_shot_spec`; trường `signal` và `reference_patterns` từ `catalog/card_signals.json` chỉ là gợi ý advisory, không khóa cứng) và `continuity_group` (chỉ miễn trừ lặp `A-A` cho chuỗi cảnh chung `stage_preset` hoặc `shot_card` sân khấu `living_stage_backdrop` / `stage_preset:*`).
+- Mỗi cảnh là `[[scene]]` với `call = "vn" | "dialogue" | "practice" | "conv" | "custom_scene"`, hỗ trợ `id`, `shot_card` (khớp **19 Shot Cards** trong `catalog/shot_registry.json`, tra qua `izumi-mcp`: `list_shot_cards`/`get_shot_spec`; trường `signal` và `reference_patterns` từ `catalog/card_signals.json` chỉ là gợi ý advisory, không khóa cứng) và `continuity_group` (chỉ miễn trừ lặp `A-A` cho chuỗi cảnh chung `stage_preset` hoặc `shot_card` sân khấu `living_stage_backdrop` / `stage_preset:*`).
 - Neo thời gian bằng `cue = <int>`, `until = <int>` (hoặc `span = [c0, c1]` cho `custom_scene`). **Cấm** giây cứng, hex màu tay, và viết `.visuals.json` bằng tay.
 - **Cờ & khóa cấp `[[scene]]` bắt buộc nhớ:**
   - `allow_static = true`: gắn trực tiếp trên `[[scene]]` cho cảnh luyện đọc/shadowing `> 8s` theo ghi chú của `storyboard.json` (đồng thời tắt Ken Burns trong `.tsx` tương ứng).
