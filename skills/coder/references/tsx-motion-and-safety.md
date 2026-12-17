@@ -43,6 +43,7 @@
 
 ## 5. Luật Màu Hợp Nhất `1A + 2A` (Nguồn Chân Lý: `DESIGN.md` & `C` trong `theme.tsx`)
 - **Chỉ đi qua `C` (`DESIGN.md` Mục 2.1):** `C.navy` (`#1e3a8a`), `C.navySoft` (`#1d4ed8`), `C.sky` (`#dbeafe`), `C.mint` (`#d0fae5`), `C.check`, `C.checkText` (`#115e59`), `C.sun` (`#fef3c6`), `C.sunBorder`, `C.sunText` (`#92400e`), `C.redSoft` (`#fee2e2`), `C.redBorder` (`#fca5a5`), `C.redText` (`#b91c1c`), `C.ink` (`#0f172a`), `C.cream` (`#f8fafc`), `C.pink` (`#bfdbfe`), ngoại lệ `C.chalk` (`#2b3a33`) cho bảng phấn. **TUYỆT ĐỐI CẤM** viết tay mã hex (`#...`, kể cả trong chuỗi CSS shorthand như `1px solid #fca5a5` — phải viết `` `1px solid ${C.redBorder}` ``), ngoại trừ `#ffffff` nếu cần trắng thuần. **KHÔNG** tạo hay import `IZUMI_STYLE_TOKENS` tách rời khỏi `C`.
+- **Màu hình minh họa:** Hình minh họa và sơ đồ khái niệm được nhiều màu (thầy chốt 2026-12-17, `DESIGN.md` 2.1); xanh–trắng là của khung giao diện.
 - **Chống nền cam chữ đỏ & chuẩn CUD:**
   - Cấm tuyệt đối nền cam/vàng ấm/hoàng hôn cho toàn cảnh hay thẻ lớn; cấm đặt chữ đỏ lên nền ấm.
   - **2A — Tách hẳn ngữ pháp và lỗi sai:** Highlight ngữ pháp chính (`EC-01` & `[[...]]`) dùng ô đặc `C.navy` chữ trắng viền `C.sky` (trên bong bóng `C.navy` đảo thành ô `C.sky`); đỏ (`C.redText` trên `C.redSoft` + `×`) **chỉ** dùng cho lỗi sai (`EC-03`).
