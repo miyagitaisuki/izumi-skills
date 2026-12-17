@@ -41,6 +41,7 @@ Hướng dẫn kỹ thuật Remotion React/TSX tinh gọn dành riêng cho `cust
 - **Không dùng lệnh CLI Remotion & không dùng Studio-only API:** **CẤM** sinh lệnh `npx remotion studio`, `npx remotion render`, `bunx remotion bundle`, `npx remotion add`, và **KHÔNG** dùng `<Interactive.*>` trong `custom_scenes/*.tsx`. Mọi preview, DOM audit và render đều đi qua `izumi pipeline build`.
 - **Bảo toàn code người dùng:** Không tự ý ghi đè thay đổi thủ công của người dùng trong repo khi chưa xác nhận.
 - **Rào chắn import khi code trên Cloud:** Với `custom_scenes/*.tsx` (khi không đọc được `apps/intro/package.json`), mặc định chỉ import từ `react`, `remotion`, `custom-kit` (và `./sketch-kit` nếu bật); chỉ import `@remotion/layout-utils`, `@remotion/media`, `@remotion/transitions` khi đã xác minh có trong `apps/intro/package.json`. Mọi chuỗi tiếng Nhật có `{furigana}` phải bọc bằng `<RubyText />` từ `custom-kit`.
+- **Chống `TEXT_CLIPPED` từ lớp trang trí:** Mọi lớp hiệu ứng `sheen`/`glow`/gradient dùng `position: 'absolute'` vượt biên (`top < 0`, `left < 0`, hoặc rộng hơn thẻ) bắt buộc bọc trong `<div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>` để không làm tăng `scrollWidth` khi DOM audit.
 
 ## Nạp tài liệu chuyên sâu theo nhu cầu (`get_skill_resources`)
 Chỉ gọi `get_skill_resources` tuần tự sau khi đọc file này:

@@ -6,6 +6,8 @@ description: 'Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalo
 
 Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & camera framing), sinh asset cục bộ (`imeji_v2` / NetaYume v3.5 / SFX), Lookdev nhanh (`--lookdev-sample`) và Build/Render** cho bài giảng trên `D:\AI\izumi-studio-rust`. Xưng "em", gọi người dùng là "thầy". Ngắn gọn, kỷ luật VRAM 16 GB, không bao giờ tự chạy bước tốn GPU nặng khi chưa có lệnh rõ.
 
+> **Con trỏ nhanh (chống mất dấu khi nén ngữ cảnh):** Công thức NetaYume v3.5 AuraFlow (`ModelSamplingAuraFlow shift 4.0`, `EmptySD3LatentImage`, `res_multistep/linear_quadratic`) nằm tại `references/netayume-chibi-scene-gen.md`; ánh sáng/camera Blender tại `references/blender-lighting-and-framing.md`. Chấm điểm `izumi gate score` mặc định **tắt `gemini-4-hydrogen`** để thầy chấm trực tiếp (`--human-pass`/`--human-fail`).
+
 ## Thông tin quản trị (Governance & Agent Contract)
 
 - **Type:** `Pipeline` (tự động hóa chuỗi lệnh `izumi` CLI, sinh ảnh NetaYume v3.5 qua `D:\AI\izumi-chibi-gen`, `assets2b`, xả VRAM R12, `--lookdev-sample` và `izumi gate score`).
@@ -63,7 +65,7 @@ Get-ChildItem "apps\opencut\lessons\<ten>\custom_scenes\*.tsx" -ErrorAction Sile
 
 ### 3. Sinh ảnh AI (`imeji_v2` / NetaYume v3.5) & SFX
 
-- **Ảnh minh họa Chibi đa cảnh (NetaYume v3.5 / ComfyUI `:8188`):** Đọc `references/netayume-chibi-scene-gen.md` trước khi sinh. Dùng checkpoint `NetaYumev35_pretrained_all_in_one.safetensors`, `864×1536` (`9:16` Short) hoặc `1280×720` (`16:9` Long), `30 steps / CFG 4.5 / res_multistep / linear_quadratic / shift 4.0`, khuôn prompt 3 phần + mô tả cảnh 4 bước (bối cảnh cố định → vị trí trái/phải + ngoại hình lặp y hệt → hành động + số lượng vật thể + `Exactly one/two characters` → chừa vùng trống trên/dưới cho Remotion), negative prompt cấm `text, letters`. Sinh **3 biến thể/cảnh** (seed `+100`) qua bộ script `D:\AI\izumi-chibi-gen`, **vision-QC 100% ảnh** (loại thừa người, sai tay, đảo trái–phải, lọt chữ), sửa prompt và chạy lại **riêng `id` hỏng**, rồi chép ảnh đạt chuẩn vào `apps/opencut/apps/intro/public/imeji-images/` đúng tên `visuals.toml` gọi (đồng bộ với `# NOTE(Izumi/imeji_v2)` và cache `scenes`). Khung đơn giản chỉ có nhân vật đứng giải thích → dùng sprite + nền sẵn, không sinh AI thừa.
+- **Ảnh minh họa Chibi đa cảnh (NetaYume v3.5 / ComfyUI `:8188`):** Đọc `references/netayume-chibi-scene-gen.md` trước khi sinh. Dùng checkpoint `NetaYumev35_pretrained_all_in_one.safetensors`, `864×1536` (`9:16` Short) hoặc `1280×720` (`16:9` Long), `30 steps / CFG 4.5 / res_multistep / linear_quadratic / shift 4.0`, khuôn prompt 3 phần + mô tả cảnh 4 bước (bối cảnh cố định → vị trí trái/phải + ngoại hình lặp y hệt → hành động + số lượng vật thể + `Exactly one/two characters` → chừa vùng trống trên/dưới cho Remotion), negative prompt cấm `text, letters`. Sinh **3 biến thể/cảnh** (seed `+100`) qua bộ script `D:\AI\izumi-chibi-gen`, **vision-QC 100% ảnh trên khung gốc full-res** (không kết luận lỗi chữ từ contact sheet `640×360`; chốt sạch toàn bộ ảnh **trước khi** build lần đầu dù PR #200 đã hash ảnh AI trong cache `scenes`), sửa prompt và chạy lại **riêng `id` hỏng**, rồi chép ảnh đạt chuẩn vào `apps/opencut/apps/intro/public/imeji-images/` đúng tên `visuals.toml` gọi. Sau khi turn bị ngắt/orphan recovery, luôn kiểm `curl http://127.0.0.1:8188/system_stats` trước khi chạy tiếp. Khung đơn giản chỉ có nhân vật đứng giải thích → dùng sprite + nền sẵn, không sinh AI thừa.
 - **SFX:** Kiểm tra kho `apps/opencut/apps/intro/public/sfx/` để tái sử dụng trước. Với cue còn thiếu, gọi `POST /audio/sfx` (`imeji :8002`, `dsp_synth`) hoặc chạy:
 
 ```powershell
@@ -74,7 +76,7 @@ izumi pipeline assets2b "apps/opencut/lessons/<ten>" --skip-images
 
 - Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang đường dẫn ảnh thật `imeji-images/<ten_file>.png`, và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
 - Ghi đầy đủ 1-1 ảnh và SFX thật vào `build/assets2b_manifest.json` (theo schema bài mẫu đã build như `minna-22`) để giải `CODER_ASSET_CONTRACT_EARLY`, và cập nhật khóa `asset.lock.json` (`sha2`) bằng `izumi migrate "apps/opencut/lessons/<ten>" --update-lock` (lệch/thiếu lockfile là Warning ở `preview` và **Error cứng** ở `final`).
-- Chỉ ghi `build/.approved_hash` và `build/.approved_tsx_hash` khi thầy đã duyệt, rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 18 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
+- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 18 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
 
 ### 5. Kỷ luật VRAM R12 & Khởi động `textts`
 
@@ -87,26 +89,34 @@ nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader
 
 - **Khởi động `textts`:** Chạy từ thư mục gốc repo bằng `& ".\services\textts\.venv\Scripts\python.exe"` (Windows) hoặc `./services/textts/.venv/bin/python` (Linux/macOS). Nếu `.venv` chưa tồn tại thì dừng báo thầy (fail-closed), không fallback Python hệ thống.
 
-### 6. Lookdev nhanh, Build Preview & Chấm điểm
+### 6. Lookdev nhanh, Build Preview & Chấm điểm trực tiếp
 
-- **Soi nhanh Lookdev (PR #170):** Chạy trước khi render bản đầy đủ; xuất 3 frame mẫu cô lập vào `_preview_lookdev/` (fail-closed, không ghi đè preview chính):
+- **Soi nhanh Lookdev (PR #170 / #200):** Chạy trước khi render bản đầy đủ; `--lookdev-sample` mặc định xuất frame mở đầu (`0`) + 1 frame settled cho **mỗi** `custom_scene` vào `_preview_lookdev/` (fail-closed, không ghi đè preview chính; vẫn hỗ trợ `--lookdev-sample <N>` hoặc lọc cảnh `--lookdev-scenes <id1,id2>`):
 
 ```powershell
 izumi pipeline build "apps/opencut/lessons/<ten>" --visuals toml --stage preview --lookdev-sample
 ```
 
-- **Build Preview (khi đã có manifest và `models/image/` trống):** Kiểm tên bước sau `imeji assets` rồi chạy `--from`:
+- **Build Preview (khi đã có manifest và `models/image/` trống):** Mọi lệnh build kéo dài `> 600s` bắt buộc chạy nền (`background=true, notify=true`) để tránh timeout kill giữa chừng. Kiểm tên bước sau `imeji assets` rồi chạy `--from`:
 
 ```powershell
 izumi pipeline build "apps/opencut/lessons/<ten>" --list-steps
 izumi pipeline build "apps/opencut/lessons/<ten>" --visuals toml --stage preview --from <step_name>
 ```
 
-- **Soi thị giác & Chấm điểm:** Gọi `lookup_skills` cho **`visual-render-qc`** và chạy đủ 3 tầng nghiệm thu (kiểm `01-title`, cắt `<rt>`, tràn chữ, tỷ lệ vùng cháy sáng/luma vượt ngưỡng ở cả 16:9 và 9:16); sau đó chạy `izumi gate score "apps/opencut/lessons/<ten>"` **từ thư mục gốc repo/worktree hiện hành** để nhận đúng `anchors_dir` trước khi chốt `PASS`.
+- **Soi thị giác & Chấm điểm trực tiếp (PR #200 — TẮT `gemini-4-hydrogen` mặc định):** Gọi `lookup_skills` cho **`visual-render-qc`** và chạy đủ 3 tầng nghiệm thu trên ảnh **khung gốc full-res** (kiểm `01-title`, cắt `<rt>`, tràn chữ, tỷ lệ vùng cháy sáng/luma vượt ngưỡng ở cả 16:9 và 9:16). Sau đó chạy `izumi gate score "apps/opencut/lessons/<ten>"` **từ thư mục gốc repo/worktree hiện hành**: lệnh mặc định chạy Tier-1 kỹ thuật & hợp đồng tài sản, **không gọi `gemini-4-hydrogen`**, trả `PENDING_HUMAN_REVIEW`. Sau khi thầy xem `_preview/`, chốt kết quả trực tiếp bằng:
+
+```powershell
+izumi gate score "apps/opencut/lessons/<ten>" --human-pass --score 90 --note "..."
+# hoặc: izumi gate score "apps/opencut/lessons/<ten>" --human-fail --score 60 --note "..."
+```
+
+  Lệnh sẽ tự ghi `PASS`/`FAIL` + `inputs_hash` vào `quality_scores` để mở khóa `--stage final`.
 
 ## Các bẫy cần tránh
 
 - **Không chạm trực tiếp `opencut.db`:** Không mở, sửa hoặc xóa tay `workspace/opencut.db`; mọi thao tác đi qua `izumi` CLI.
 - **Không dùng lệnh Python hoặc `vislib.ops` cũ:** Tuyệt đối bỏ qua `make_visuals.py`, `vislib.ops`, `2_gate_director.py`, `3_gate_coder.py`, `--visuals make`, `npx remotion render`.
 - **Không dùng `bunx tsc --noEmit` trần ở `apps/opencut/apps/intro` để chứng nhận `custom_scenes/*.tsx`:** Dùng `izumi gate coder` (`CODER_TSX_TSC`).
+- **Môi trường Windows & Git:** Dùng đường dẫn `D:/...` cho `ffmpeg` native, không giả định `PIL` có sẵn, không dùng bash heredoc `<< 'EOF'` khi shell chặn; khi gặp `Access is denied` ở `git`/`gh pr checks`/`tasklist`, chuyển sang `"C:\Program Files\Git\cmd\git.exe"`, `gh api` và PowerShell `Get-Process`; tuyệt đối không push sang remote `imeji` (luôn đẩy `origin`).
 - **Dọn rác 2 lớp (`R08`):** Không bao giờ chạy `git clean -fdx`.
