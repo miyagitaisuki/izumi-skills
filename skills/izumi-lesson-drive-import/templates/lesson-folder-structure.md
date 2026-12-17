@@ -4,7 +4,7 @@ Use this as a checklist when placing imported Drive artifacts into `apps/opencut
 
 ## Required root files
 
-- [ ] `visuals.toml` — schema `"izumi.visuals.toml/1"`, contains `# TODO(Izumi/imeji_v2)` comments for AI image slots
+- [ ] `visuals.toml` — schema `"izumi.visuals.toml/2"`, contains `# NOTE(Izumi/imeji_v2)` comments for AI image slots
 - [ ] `project.yaml` — lesson metadata (version, lesson id, title, lane, level, etc.)
 - [ ] `storyboard.json` — lesson storyboard with `asset_contract` listing blender_shots, ai_images, illustrations
 - [ ] `<ten>.description.txt` — YouTube description
