@@ -13,7 +13,7 @@
 | `business_desk_mail` | 3.0 | `dolly_in` | `right_panel_640px` | `business` | `desk`, `phone`, `mug` | Bài email / tiếng Nhật thương mại |
 | `daily_japan_props` | 2.5 | `low_angle` | `bottom_subtitle_180px` | `morning` | `bento`, `ic_card`, `torii` | Đời sống Nhật (Minna / N2 / Shorts) |
 
-- **Góc quay (`camera.preset`) — CHỈ nhận đúng 6 giá trị:** `dolly_in`, `low_angle`, `top_down`, `dutch_tilt`, `whip_pan`, `dolly_zoom`. **TUYỆT ĐỐI CẤM** tự chế tên ngoài danh sách (như `drift_right`, `pan_left`, `zoom_in` — engine sẽ crash khi render).
+- **Góc quay (`camera.preset`) — CHỈ nhận đúng 6 giá trị:** `dolly_in`, `low_angle`, `top_down`, `dutch_tilt`, `whip_pan`, `dolly_zoom`. **TUYỆT ĐỐI CẤM** tự chế tên ngoài danh sách (như `drift_right`, `pan_left`, `zoom_in` — engine sẽ crash khi render), và **CẤM dùng `dolly_zoom`** cho shot làm nền bảng / outro board (dùng `dolly_in` để không làm nhân vật Izumi trượt khỏi khung).
 - **Prop `.glb` có sẵn (`assets/props/`):** `bento`/`bento_box`, `ic_card`, `lantern`/`lantern_chochin`, `ramen`/`ramen_bowl`, `phone`/`smartphone`, `desk`/`study_desk`, `torii`/`torii_mini`. Prop vẽ bằng code: `mug`, `book`, `clock`, `sign`, `box`.
 - **Cấm đặt prop 3D lên ảnh nền 2D đã vẽ sẵn bàn/đồ vật:** Khi ảnh nền 2D đã có sẵn mặt bàn, máy tính, cốc... phải để `"props": []` để tránh vật thể 3D bị lơ lửng, lệch phối cảnh hoặc đè lên nhân vật.
 
@@ -52,7 +52,7 @@
 ```
 - **Đường dẫn trong `blender_shots/<shot>.json`:** Khi đặt tại `apps/opencut/lessons/<ten>/blender_shots/`, tiền tố `../../../` đã lùi về gốc `apps/opencut/`, nên viết **`../../../apps/intro/public/...`** (KHÔNG lặp `apps/opencut/`). Luôn giữ đúng đuôi file thực tế trong `01_QUY-TAC/assets.md` (`.webp` hay `.png`).
 - **Đường dẫn sprite Blender thật (đã xác minh trên đĩa):** Dùng `../../../apps/intro/public/izumi-vn/izumi_teacher/O01_explaining.webp`, `O01_pointing.webp`, `O01_proud.webp` (đối chiếu `assets.md`). **CẤM** dùng đường dẫn cũ không tồn tại như `sprites/izumi/izumi_school/pointing.webp`.
-- **Bố cục nhân vật trong mọi `blender_shots/*.json` (kể cả `shot_01` lẫn `shot_02` outro/panel):** BẮT BUỘC đặt nhân vật đứng **nửa phải (`x >= 0.42`, `height <= 1.0`)**, **TUYỆT ĐỐI KHÔNG** đặt nửa trái (`x < 0`, như `-0.34`) vì engine hiện mặc định `dockLeft` cho panel chữ (`440–1060px`), đặt nhân vật bên trái sẽ gây `OVERLAP_COLLISION`.
+- **Bố cục nhân vật trong `blender_shots/*.json` (kể cả `shot_01` lẫn `shot_02` outro/panel):** Mặc định BẮT BUỘC đặt nhân vật đứng **nửa phải (`x >= 0.42`, `height <= 1.0`)** vì engine mặc định `dockLeft` cho panel chữ (`440–1060px`), đặt nhân vật bên trái sẽ gây `OVERLAP_COLLISION`. **Ngoại lệ duy nhất:** chỉ được đặt nhân vật ở nửa trái (`x < 0`) khi cảnh đi kèm chủ đích dùng layout `right_panel_640px` (`custom_props.dock = "right"`).
 
 ## 3. Overlay được phép dùng & Overlay bị cấm (`crates/izumi-gate/src/presets.rs`)
 - **14 overlay được phép dùng:**
@@ -66,7 +66,7 @@
 
 ## 4. Audio (BGM & SFX)
 - **BGM:** Chỉ chọn file có sẵn trong `assets.md` (`assets/audio/bgm/lyria_*.mp3`). Không viết BGM dạng prompt.
-- **SFX:** Viết `sfx_prompts` (tối thiểu `>= 3` cue cho `japanese_lesson_v1`) đặt riêng ở `scenes[].sfx_prompts` và ghi **giống hệt 1-1** trong `asset_contract.sfx_cues` (không nhồi lẫn vào mảng `overlay`). **Ưu tiên tái sử dụng SFX đã có sẵn** trong `apps/opencut/apps/intro/public/sfx/` (hoặc danh sách SFX trong `01_QUY-TAC/assets.md` khi chạy Cloud), như `sfx_01_hook_pop`, `sfx_02_snap_formula`, `sfx_05_quiz_bell`, `sfx_06_outro_chime`: khi tái sử dụng, ghi chính tên file không đuôi (ví dụ `"sfx_01_hook_pop"`) **hoặc** chuỗi `"<tên_file>: <mô_tả>"` khớp file sẵn có giống hệt nhau ở cả `asset_contract.sfx_cues` lẫn `scenes[].sfx_prompts` — chỉ cấm khai lệch nhau (ID trần ở `asset_contract` nhưng `"id: prompt"` ở `scenes[]`). Chỉ đặt tên cue mới khi thật sự cần hiệu ứng mới.
+- **SFX:** Viết `sfx_prompts` (tối thiểu `>= 3` cue cho `japanese_lesson_v1`) đặt riêng ở `scenes[].sfx_prompts` và ghi **giống hệt 1-1** trong `asset_contract.sfx_cues` (không nhồi lẫn vào mảng `overlay`). **Ưu tiên tái sử dụng SFX đã có sẵn** trong `apps/opencut/apps/intro/public/sfx/` (hoặc danh sách SFX trong `01_QUY-TAC/assets.md` khi chạy Cloud), như `sfx_01_hook_pop`, `sfx_02_snap_formula`, `sfx_05_quiz_bell`, `sfx_06_outro_chime`: tách rõ 2 nhánh — **(a) tái sử dụng file đã tồn tại trên đĩa trong `public/sfx/`**: được ghi tên file không đuôi (vd `"sfx_01_hook_pop"`) giống hệt ở cả 2 chỗ; **(b) cue mới cần sinh qua `audioldm2`**: BẮT BUỘC ghi chuỗi mô tả đầy đủ kèm thời lượng `"<tên_file>: <mô_tả âm thanh>, <thời_lượng>s"` ở cả `asset_contract.sfx_cues` lẫn `scenes[].sfx_prompts` (cấm ghi mã rút gọn trần vì `audioldm2` sẽ sinh nhiễu 3s). Chỉ đặt tên cue mới khi thật sự cần hiệu ứng mới.
 
 ## 5. Nền Động Dùng Chung (`LivingStageBackdrop` — `stage_presets.toml`, PR #171/#172 + `3a20168`)
 - **Preset hiện có duy nhất:** `sunny_city_park` (nguồn Blender `sunny_city_park.blend` xuất 240 frame VP9 alpha, hỗ trợ parallax đa lớp, `wind_strength = 0.35`, `train_interval_sec = 30`, `bird_flock_seed = 42`, `subtitle_scrim_opacity = 0.42`).

@@ -53,7 +53,7 @@ Thư mục script bền ngoài repo: `D:\AI\izumi-chibi-gen` (gồm `comfy_short
    - Cảnh nào hỏng → chỉnh prompt rồi chạy lại **riêng `id` đó** (không chạy lại toàn bộ):
      `python D:\AI\izumi-chibi-gen\comfy24.py b 3 ai_03_moving`
 5. **Đưa ảnh đạt chuẩn vào bài & Đồng bộ hợp đồng:**
-   - Chép ảnh đã chọn vào `apps/opencut/apps/intro/public/scenes/background/` (hoặc `imeji-images/`) khớp đúng tên file mà `visuals.toml` gọi.
+   - Chép ảnh đã chọn vào `apps/opencut/apps/intro/public/imeji-images/` khớp đúng tên file mà `visuals.toml` (`# NOTE(Izumi/imeji_v2)`) gọi để đồng bộ cache `scenes`.
    - Ghi đủ 1-1 vào `build/assets2b_manifest.json` và chạy `izumi migrate "apps/opencut/lessons/<ten>" --update-lock`.
 6. **Xả VRAM (Luật R12) & Dựng Remotion:**
    - Kill toàn bộ process giữ cổng `:8188` (`ComfyUI`) và xác nhận VRAM trống qua `nvidia-smi` trước khi chạy `izumi pipeline build`.
