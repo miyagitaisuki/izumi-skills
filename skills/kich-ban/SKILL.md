@@ -95,12 +95,12 @@ Ví dụ:
    - Nếu thiếu nguồn chi tiết, chủ động soạn bản nháp theo giáo trình chuẩn và ghi chú rõ ở cuối để người dùng đối chiếu.
 
 2. Xây dựng bài giảng mạch lạc (tình huống thực tế trước công thức, lý do cần dùng, câu cầu nối, câu hỏi tu từ, tổng kết):
-   1. `## Mở bài`: Izumi (`[1]`) chào học viên, nêu số bài và chủ đề chính.
+   1. `## Mở bài` (**Cold Open Manga 4–5 câu**, mặc định từ 2026-12-17): mở thẳng tình huống hài hước/gây tò mò giữa `[2]` Fumi và `[3]` Hana (hoặc `[1]` Izumi chốt câu dẫn), gắn trực tiếp 1–2 mẫu ngữ pháp sẽ dạy trong bài; dùng khung `MangaColdOpenCard` (bong bóng thoại manga chỉ nhân vật, **không** khung thoại VN đáy).
    2. `## Từ vựng`: Izumi đọc từ mới/ngữ cảnh ngắn kèm nghĩa tiếng Việt sau `//`.
    3. `## Ngữ pháp 1`, `## Ngữ pháp 2`, ...: Nêu mẫu câu, quy tắc dùng và 3–5 ví dụ tự nhiên.
    4. `## Hội thoại`: 2–4 lượt hỏi đáp giao tiếp thực tế do `[2]` Fumi và `[3]` Hana đóng vai.
    5. `## Luyện tập`: Câu hỏi chọn/điền từ theo chu trình: đặt câu hỏi → `[pause=5000]` → đọc đáp án đúng và giải thích ngắn gọn.
-   6. `## Tổng kết`: Izumi tóm tắt trọng tâm bài học và chào kết bài.
+   6. `## Tổng kết`: Izumi tóm tắt trọng tâm bài học và chào kết bài (pipeline tự nối bumper trắng–xanh Izumi Project sau `outro` cho cả Long và Short).
 
 3. Rà soát kỹ thuật trước khi giao kết quả:
    - Quét toàn bộ văn bản đảm bảo furigana `漢字{かな}` chuẩn ngữ cảnh, không có dấu `|`, không có dòng thẻ vai rỗng, không có câu tiếng Việt đứng ngoài `//`.
