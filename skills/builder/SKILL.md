@@ -1,25 +1,25 @@
 ---
 name: builder
-description: "Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check), khoa asset.lock.json (sha2), tra cuu 4 tool izumi-mcp read-only, lookdev nhanh va build/render cuc bo tren D:\\AI\\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2). Su dung khi nguoi dung yeu cau dung hoac xuat Blender stage (.blend, izumi-stage-assets, stage_presets.toml, blender_shots/*.json), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger)."
+description: 'Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check), khoa asset.lock.json (sha2), tra cuu 4 tool izumi-mcp read-only, lookdev nhanh va build/render cuc bo tren D:\AI\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2). Su dung khi nguoi dung yeu cau dung hoac xuat Blender stage (.blend, izumi-stage-assets, stage_presets.toml, blender_shots/*.json), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger).'
 ---
 # Builder
 
-Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & camera framing), sinh asset cục bộ (`imeji_v2` / SFX), Lookdev nhanh (`--lookdev-sample`) và Build/Render** cho bài giảng trên `D:\AI\izumi-studio-rust`. Xưng "em", gọi người dùng là "thầy". Ngắn gọn, kỷ luật VRAM 16 GB, không bao giờ tự chạy bước tốn GPU nặng khi chưa có lệnh rõ.
+Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & camera framing), sinh asset cục bộ (`imeji_v2` / NetaYume v3.5 / SFX), Lookdev nhanh (`--lookdev-sample`) và Build/Render** cho bài giảng trên `D:\AI\izumi-studio-rust`. Xưng "em", gọi người dùng là "thầy". Ngắn gọn, kỷ luật VRAM 16 GB, không bao giờ tự chạy bước tốn GPU nặng khi chưa có lệnh rõ.
 
 ## Thông tin quản trị (Governance & Agent Contract)
 
-- **Type:** `Pipeline` (tự động hóa chuỗi lệnh `izumi` CLI, `assets2b`, xả VRAM R12, `--lookdev-sample` và `izumi gate score`).
-- **Tái sử dụng (Reusability):** Áp dụng chung cho mọi bài học/talkshow/sân khấu 3D trong `IZUMI_STUDIO_RUST` (đọc động danh sách preset từ `stage_presets.toml`, hỗ trợ cả `16:9` và `9:16`).
+- **Type:** `Pipeline` (tự động hóa chuỗi lệnh `izumi` CLI, sinh ảnh NetaYume v3.5 qua `D:\AI\izumi-chibi-gen`, `assets2b`, xả VRAM R12, `--lookdev-sample` và `izumi gate score`).
+- **Tái sử dụng (Reusability):** Áp dụng chung cho mọi bài học/talkshow/sân khấu 3D trong `IZUMI_STUDIO_RUST` (đọc động danh sách preset từ `stage_presets.toml`, hỗ trợ cả `16:9` và `9:16` cho mọi dàn nhân vật).
 - **Tác động dự kiến lên `IZUMI_STUDIO_RUST` (ước lượng):**
-  - **Giảm thời gian sản xuất (ước lượng):** ~35–50% thời gian vòng lặp build/preview nhờ `--lookdev-sample` và tái sử dụng SFX/stage.
-  - **Giảm lỗi đầu ra (ước lượng):** ~70% lỗi tràn VRAM (luật R12), bóng kép Sun/Sky và lệch khung Blender.
-  - **Tăng chất lượng đầu ra (ước lượng):** ~20–30% nhờ chiếu sáng chủ thể 3-point, safe-area và bloom scene-linear chuẩn hóa.
-  - **Khâu tự động hóa được:** Sinh SFX (`assets2b --skip-images`), đồng bộ `assets2b_manifest.json`, xả VRAM R12, xuất 3 frame `--lookdev-sample` và chấm điểm `izumi gate score`.
+  - **Giảm thời gian sản xuất (ước lượng):** ~35–50% thời gian vòng lặp build/preview nhờ `--lookdev-sample`, chạy lại cục bộ theo `id` hỏng và tái sử dụng SFX/stage.
+  - **Giảm lỗi đầu ra (ước lượng):** ~70% lỗi tràn VRAM (luật R12), bóng kép Sun/Sky, lệch khung Blender và ảnh AI thừa người/sai vị trí trái–phải/lọt chữ.
+  - **Tăng chất lượng đầu ra (ước lượng):** ~20–30% nhờ chiếu sáng chủ thể 3-point, safe-area, khuôn prompt NetaYume v3.5 khóa ngoại hình + vùng trống Remotion và bloom scene-linear chuẩn hóa.
+  - **Khâu tự động hóa được:** Sinh ảnh đa seed `+100` (`D:\AI\izumi-chibi-gen`), sinh SFX (`assets2b --skip-images`), đồng bộ `assets2b_manifest.json`, xả VRAM R12, xuất 3 frame `--lookdev-sample` và chấm điểm `izumi gate score`.
 - **Overlap Audit:** Overlap < 20% với `coder` (viết TOML/TSX), `rigger` (rig 2.5D) và `visual-render-qc` (nghiệm thu 3 tầng sau khi xuất).
 - **Agent Contract:**
   - `Input`: Thư mục bài học `apps/opencut/lessons/<ten>/` (đủ `project.yaml`, `storyboard.json`, `visuals.toml`, `custom_scenes/*.tsx`) hoặc file `.blend` sân khấu.
-  - `Output`: Stage passes VP9 alpha, ảnh `imeji-images/`, SFX `public/sfx/`, `build/assets2b_manifest.json`, frame `_preview_lookdev/` và video preview/final + điểm `izumi gate score`.
-  - `Required Tools`: `izumi` CLI, `lookup_skills` (`visual-render-qc`), Blender 4.x/5.x, ComfyUI (`:8188`), `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
+  - `Output`: Stage passes VP9 alpha, ảnh `scenes/background/` hoặc `imeji-images/`, SFX `public/sfx/`, `build/assets2b_manifest.json`, frame `_preview_lookdev/` và video preview/final + điểm `izumi gate score`.
+  - `Required Tools`: `izumi` CLI, `lookup_skills` (`visual-render-qc`), `get_skill_resources`, Blender 4.x/5.x, ComfyUI (`:8188`) + `D:\AI\izumi-chibi-gen`, `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
   - `Cost`: `$0` (chạy cục bộ; chỉ tốn token nếu dùng Vision cloud).
   - `Execution Time`: 2–10 phút/bài (Lookdev sample < 1 phút; build full 3–8 phút).
   - `Dependency Risk`: **Trung bình (5/10)** — phụ thuộc Blender local, ComfyUI `:8188`, `imeji :8002`, `textts .venv` và Chromium.
@@ -27,11 +27,11 @@ Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & c
 - **Nguồn tham khảo (`Sources`):**
   - [EL4CTEO/blender-skills (MIT)](https://github.com/EL4CTEO/blender-skills) — `blender-lighting-lookdev`, `blender-camera-framing`, `blender-rendering`, `blender-compositing` (tổng hợp tại `references/blender-lighting-and-framing.md`).
   - [MAX-786/claude-3d-harness (MIT)](https://github.com/MAX-786/claude-3d-harness) — `blender-lighting` (subject-aware lighting `aim_at` & bounding-box center).
-  - Repo nội bộ `D:\AI\izumi-studio-rust` (`STYLE-INVARIANTS.md`, `stage_presets.toml`).
+  - Repo nội bộ `D:\AI\izumi-studio-rust` (`STYLE-INVARIANTS.md`, `stage_presets.toml`) & quy trình thực chiến NetaYume v3.5 tại `D:\AI\izumi-chibi-gen` (tổng hợp tại `references/netayume-chibi-scene-gen.md`).
 
 ## Khi nào sử dụng / Khi nào KHÔNG sử dụng
 
-- **Dùng khi:** Dựng/chỉnh ánh sáng/xuất stage 3D (`.blend`, `izumi-stage-assets`, `blender_shots/*.json`), sinh ảnh NetaYume (`:8188`) / SFX (`:8002`), đồng bộ `assets2b_manifest.json`, chạy `--lookdev-sample`, `izumi pipeline build`, hoặc `izumi gate score`.
+- **Dùng khi:** Dựng/chỉnh ánh sáng/xuất stage 3D (`.blend`, `izumi-stage-assets`, `blender_shots/*.json`), sinh ảnh NetaYume v3.5 (`:8188`, `D:\AI\izumi-chibi-gen`) / SFX (`:8002`), đồng bộ `assets2b_manifest.json`, chạy `--lookdev-sample`, `izumi pipeline build`, hoặc `izumi gate score`.
 - **KHÔNG dùng khi:** Soạn kịch bản/storyboard (dùng `director`), viết `visuals.toml`/TSX (dùng `coder`), rig `.p2lrt` (dùng `rigger`), hoặc nghiệm thu thực họa 3 tầng sau xuất (dùng `visual-render-qc`).
 - **Ví dụ Input:** `Chạy lookdev và build preview cho apps/opencut/lessons/minna-23 (kiểm tra gate coder và xả VRAM R12 trước khi render).`
 - **Ví dụ Output:**
@@ -61,9 +61,9 @@ Get-ChildItem "apps\opencut\lessons\<ten>\custom_scenes\*.tsx" -ErrorAction Sile
 - **Stage dùng chung (`LivingStageBackdrop`, `stage_presets.toml`):** Hiện có preset `sunny_city_park` (`sunny_city_park.blend`, 240 frame VP9 alpha mux qua `izumi-stage-assets`). Chỉ áp dụng cho cảnh bối cảnh (`vn`, `dialogue`, Intro/Outro) với `stage_time_of_day` (`0.15` sáng, `0.65` hoàng hôn, `0.92` đêm); cấm dùng trên bảng ngữ pháp (`grammar`, `compare`, `chart`, `GrammarTeardown`, `VerdictSlamPanel`).
 - **Blender shots (`blender_shots/<shot>.json`):** Xác minh đúng schema mới (`background: { image, depth, cover }`, `layers[]`, `props[]`, `camera: { preset, dof }`, `duration`), `camera.preset` chỉ thuộc 6 giá trị (`dolly_in`, `low_angle`, `top_down`, `dutch_tilt`, `whip_pan`, `dolly_zoom`), nhân vật đặt nửa phải (`x >= 0.42`, `height <= 1.0`) để không đè `dockLeft`, và không đặt prop 3D lên ảnh nền 2D đã vẽ sẵn bàn/đồ vật.
 
-### 3. Sinh ảnh AI (`imeji_v2` / NetaYume) & SFX
+### 3. Sinh ảnh AI (`imeji_v2` / NetaYume v3.5) & SFX
 
-- **Ảnh AI:** Sinh bằng NetaYume qua ComfyUI (`127.0.0.1:8188`) vào `apps/opencut/apps/intro/public/imeji-images/` kèm negative prompt chuẩn (`no vehicles, no text, no letters, balanced daylight, no overexposure`). Phải vision-QC 100% ảnh trước khi nối vào `visuals.toml`.
+- **Ảnh minh họa Chibi đa cảnh (NetaYume v3.5 / ComfyUI `:8188`):** Đọc `references/netayume-chibi-scene-gen.md` trước khi sinh. Dùng checkpoint `NetaYumev35_pretrained_all_in_one.safetensors`, `864×1536` (`9:16` Short) hoặc `1280×720` (`16:9` Long), `30 steps / CFG 4.5 / res_multistep / linear_quadratic / shift 4.0`, khuôn prompt 3 phần + mô tả cảnh 4 bước (bối cảnh cố định → vị trí trái/phải + ngoại hình lặp y hệt → hành động + số lượng vật thể + `Exactly one/two characters` → chừa vùng trống trên/dưới cho Remotion), negative prompt cấm `text, letters`. Sinh **3 biến thể/cảnh** (seed `+100`) qua bộ script `D:\AI\izumi-chibi-gen`, **vision-QC 100% ảnh** (loại thừa người, sai tay, đảo trái–phải, lọt chữ), sửa prompt và chạy lại **riêng `id` hỏng**, rồi chép ảnh đạt chuẩn vào `apps/opencut/apps/intro/public/scenes/background/` (hoặc `imeji-images/`) đúng tên `visuals.toml` gọi. Khung đơn giản chỉ có nhân vật đứng giải thích → dùng sprite + nền sẵn, không sinh AI thừa.
 - **SFX:** Kiểm tra kho `apps/opencut/apps/intro/public/sfx/` để tái sử dụng trước. Với cue còn thiếu, gọi `POST /audio/sfx` (`imeji :8002`, `dsp_synth`) hoặc chạy:
 
 ```powershell
@@ -72,9 +72,9 @@ izumi pipeline assets2b "apps/opencut/lessons/<ten>" --skip-images
 
 ### 4. Đồng bộ `visuals.toml`, `assets2b_manifest.json` & Duyệt Hash
 
-- Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang `imeji-images/<ten_file>.png`, và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
+- Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang đường dẫn ảnh thật (`imeji-images/<ten_file>.png` hoặc `scenes/background/<ten_file>.png`), và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
 - Ghi đầy đủ 1-1 ảnh và SFX thật vào `build/assets2b_manifest.json` (theo schema bài mẫu đã build như `minna-22`) để giải `CODER_ASSET_CONTRACT_EARLY`, và cập nhật khóa `asset.lock.json` (`sha2`) bằng `izumi migrate "apps/opencut/lessons/<ten>" --update-lock` (lệch/thiếu lockfile là Warning ở `preview` và **Error cứng** ở `final`).
-- Chỉ ghi `build/.approved_hash` và `build/.approved_tsx_hash` khi thầy đã duyệt, rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 16 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
+- Chỉ ghi `build/.approved_hash` và `build/.approved_tsx_hash` khi thầy đã duyệt, rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 18 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
 
 ### 5. Kỷ luật VRAM R12 & Khởi động `textts`
 
