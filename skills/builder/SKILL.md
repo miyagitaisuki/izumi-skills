@@ -1,6 +1,6 @@
 ---
 name: builder
-description: 'Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check), khoa asset.lock.json (sha2), tra cuu 4 tool izumi-mcp read-only, lookdev nhanh va build/render cuc bo tren D:\AI\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2). Su dung khi nguoi dung yeu cau dung hoac xuat Blender stage (.blend, izumi-stage-assets, stage_presets.toml, blender_shots/*.json), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger).'
+description: 'Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check & izumi catalog brief), khoa asset.lock.json (sha2), tra cuu 5 tool izumi-mcp read-only (gom get_studio_brief), lookdev nhanh va build/render cuc bo tren D:\AI\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2, 23 Shot Cards). Su dung khi nguoi dung yeu cau dung hoac xuat Blender stage (.blend, izumi-stage-assets, stage_presets.toml, blender_shots/*.json), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger).'
 ---
 # Builder
 
@@ -47,7 +47,7 @@ Trên Windows PowerShell 5.1, **KHÔNG dùng `;` thay cho `&&`** (vì `;` nuốt
 
 ### 1. Pre-flight & Kiểm tra đầu vào
 
-- Xác minh thư mục bài học `apps/opencut/lessons/<ten>/` đã có đủ `project.yaml` (có pin `content_pack_version`, `style_version`), `storyboard.json`, `<ten>.script.vi.txt`, `visuals.toml` (`izumi.visuals.toml/2`) và các file `custom_scenes/*.tsx` (nếu có). Có thể dùng `izumi-mcp` read-only (`get_lesson_status`, `search_assets`, `list_shot_cards`, `get_shot_spec`) để kiểm tiến độ từ `opencut.db` và đối chiếu 2 catalog SSOT (`catalog/assets.manifest.json`, `catalog/shot_registry.json`) mà không chạm trực tiếp file DB.
+- Xác minh thư mục bài học `apps/opencut/lessons/<ten>/` đã có đủ `project.yaml` (có pin `content_pack_version`, `style_version`), `storyboard.json`, `<ten>.script.vi.txt`, `visuals.toml` (`izumi.visuals.toml/2`) và các file `custom_scenes/*.tsx` (nếu có). Có thể dùng `izumi-mcp` (5 tool read-only: `get_studio_brief`, `get_lesson_status`, `search_assets`, `list_shot_cards`, `get_shot_spec`) hoặc `izumi catalog brief --format md` để kiểm tiến độ từ `opencut.db` và đối chiếu 2 catalog SSOT (`catalog/assets.manifest.json`, `catalog/shot_registry.json` — 23 Shot Cards) mà không chạm trực tiếp file DB.
 - Kiểm tra đồng bộ 2 catalog SSOT trước khi dựng: `izumi catalog sync --check`.
 - Kiểm tra mọi `custom_scenes/*.tsx` đều có `export default`:
 
@@ -76,7 +76,7 @@ izumi pipeline assets2b "apps/opencut/lessons/<ten>" --skip-images
 
 - Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang đường dẫn ảnh thật `imeji-images/<ten_file>.png`, và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
 - Ghi đầy đủ 1-1 ảnh và SFX thật vào `build/assets2b_manifest.json` (theo schema bài mẫu đã build như `minna-22`) để giải `CODER_ASSET_CONTRACT_EARLY`, và cập nhật khóa `asset.lock.json` (`sha2`) bằng `izumi migrate "apps/opencut/lessons/<ten>" --update-lock` (lệch/thiếu lockfile là Warning ở `preview` và **Error cứng** ở `final`).
-- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 19 Shot Cards và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
+- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 23 Shot Cards — gồm 4 Shared Diagram Primitives PR #222 — và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
 
 ### 5. Kỷ luật VRAM R12 & Khởi động `textts`
 
