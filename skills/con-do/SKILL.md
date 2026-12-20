@@ -93,6 +93,13 @@ Kiểm tra skill có **load thật** không, không chỉ đọc nội dung:
 - Frontmatter YAML hợp lệ (chuỗi có dấu `:` hoặc `#` phải bọc trong nháy kép); `description` có **trigger** (khi nào dùng) chứ không chỉ tóm tắt chủ đề?
 - Nếu là bản cập nhật: so bằng **chức năng**, không so tên. Bản mới hơn/authoritative thì cập nhật skill cũ; không tạo skill gần giống gây trùng lặp hay ghi đè sửa của người dùng.
 
+### 2.7. Luật chống chặn oan khi nâng cấp / tối ưu (Anti-False-Block)
+
+- **Phân biệt rạch ròi 2 loại xung đột với code cũ:**
+  1. **Hồi quy ngoài ý muốn (Accidental Regression):** phá hỏng hợp đồng thật cần bảo vệ (bài Acceptance đã chốt, bảo mật/fail-closed, dữ liệu thật, API công khai đang cam kết giữ nguyên) → **Bắt Blocker/Warning bình thường**.
+  2. **Nâng cấp chủ đích thay thế code cũ bất hợp lý (Intentional Supersede):** bản tối ưu/kiến trúc mới xung đột với code cũ, test cũ, hằng số/ràng buộc cũ đã lỗi thời hoặc không còn hợp lý, và nằm trong phạm vi nâng cấp được người dùng / kế hoạch duyệt → **CẤM chặn oan (`REJECT` / `Blocker`)** chỉ vì "khác với cũ".
+- **Cách xử lý khi gặp xung đột do code cũ bất hợp lý:** cho phép sửa/cập nhật thẳng file gốc hoặc test cũ cho khớp chuẩn mới (ghi rõ lý do thay thế), không ép giữ lại nợ kỹ thuật cũ làm ỳ ạch tiến độ. Chỉ gắn `Warning` hoặc `Nitpick` nếu thiếu ghi chú đồng bộ hoặc cần xác nhận phạm vi với người dùng.
+
 ## Bước 3: Tổng hợp và phân loại
 
 Gộp kết quả các subagent, bỏ trùng. Nếu các subagent bất đồng, nêu cả hai ý và tự mở nguồn để phân xử.
