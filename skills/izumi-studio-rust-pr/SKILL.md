@@ -82,12 +82,12 @@ powershell.exe -File .github/scripts/check_rust_guardrails.ps1
 - Do **not** add an AI model name to `Co-Authored-By`. Author is the repo owner (`miyagitaisuki`).
 - **Follow the user's commit plan:** if they specify exact messages/files (e.g. two commits, docs in the second), do that verbatim; don't add a third commit for a progress table or other docs unless asked. The repo's two-commit README-hash rule yields to an explicit single-commit instruction from the user.
 
-### 5b. Docs/pack-only changes (rule docs, presets, templates, video pipeline)
+### 5b. Docs-only changes (rule docs, presets, templates, video pipeline)
 
-No Rust code changes, but the repo ships a Drive pack for the Gemini App and CI still checks the README changelog:
-- **Commit split (two commits):** commit 1 = doc/script/pack fixes **including the rebuilt pack folder**; commit 2 = a `README.md` `Lịch sử thay đổi` line with commit 1's hash. Never write "Chưa commit".
-- **Pack sync:** rebuild the pack from repo sources, upload it, and remove retired files on Drive by ID — the upload never deletes and does not merge duplicate names. Recipe and pitfalls: `references/drive-pack-sync.md`.
-- **Verify the synced pack, not the repo:** the repo may keep historical notes that mention a retired tool; the pack is what agents read, so that is where retired identifiers must be gone.
+> **Updated (2026-12-22):** Google Drive `.md`/`skills/` mirror (`IZUMI-STUDIO-GEMINI` / `workspace/gemini-drive-pack/`) is **retired**. Do **not** rebuild or upload the Drive pack. Local/GitHub (`IZUMI_STUDIO_RUST` + `izumi-skills`) is the single source of truth.
+
+- **Commit split (two commits):** commit 1 = doc/script fixes; commit 2 = a `README.md` `Lịch sử thay đổi` line with commit 1's hash. Never write "Chưa commit".
+- Historical reference for the retired pack scripts remains in `references/drive-pack-sync.md` until `workspace/gemini-drive-pack/` is removed from `IZUMI_STUDIO_RUST`.
 
 ### 6. Push + Draft PR
 ```bash
