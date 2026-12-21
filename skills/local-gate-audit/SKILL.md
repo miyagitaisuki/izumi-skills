@@ -1,13 +1,13 @@
 ---
 name: local-gate-audit
 description: "Audit and time a repo's local gate suite with logs."
-version: 1.0.0
+version: 1.1.0
 author: Aoi (Hermes Agent)
 license: MIT
 metadata:
   hermes:
-    tags: [gate-audit, quality-gates, rust, timing, logging]
-    related_skills: [ci-red-triage, rust-skills]
+    tags: [gate-audit, quality-gates, rust, timing, logging, dead-code, mcp-eval]
+    related_skills: [ci-red-triage, rust-skills, repo-auditor]
 ---
 
 # Local Gate Audit
@@ -55,7 +55,26 @@ The CI workflow file is the contract, not the repo README:
 - Clone shallow into the scratch dir (`--depth 1`) for a read-only baseline;
   never run the suite inside the user's working tree.
 
+## Hybrid 3-Tier Repo Health & MCP Audit (Rust + TS/Remotion + MCP)
+
+When asked for a full repository health audit (dead code, unused dependencies, deprecated APIs, Remotion rendering, or whether AI agents can correctly call MCP tools), organize checks into 3 cadence tiers and keep Tier 1 strictly read-only:
+
+1. **Tier 1 — Fast / 0-token (every PR or post-refactor baseline):**
+   - **Rust lint & deprecation:** `CARGO_BUILD_WARNINGS=deny cargo clippy` (catches `dead_code` and `deprecated`; on older Cargo, use `-D warnings`).
+   - **Rust unused deps & unlinked `.rs`:** `cargo shear --deny-warnings --format=json` (read-only; never run `--fix` blindly — verify transitive feature crates, macros, and `build.rs`, then list intentional exceptions under `[workspace.metadata.cargo-shear]`).
+   - **TypeScript / Remotion dead code:** `knip` with the official Remotion plugin (read-only; review dynamic entries invoked from Rust/CLI before deleting).
+   - **MCP protocol & schema drift:** `@modelcontextprotocol/inspector --cli --method tools/list --format json` diffed against a committed snapshot (catches schema drift, `isError`, and stdout log pollution).
+   - **Remotion smoke render:** `renderStill()` on frame `0` and `-1` with `onBrowserLog` + `logLevel: "verbose"` (catches JS/CSS/font/asset failures without encoding a full MP4).
+2. **Tier 2 — MCP agent eval (after MCP, catalog, skill, or model changes):**
+   - Run Promptfoo MCP provider with 5–10 golden scenarios asserting `context.metadata?.toolCalls` order and `is_error == false` (use `pingOnConnect` and `resetTimeoutOnProgress` for slow render tools). If repeated runs flake, improve tool **descriptions** before modifying handlers.
+3. **Tier 3 — Deep logic verification (periodic or major refactors):**
+   - `cargo mutants --in-diff` (or `-f <core_file.rs>`) on core crates (`izumi-gate`, `izumi-mcp`, parsers). Review `missed` mutants manually rather than enforcing a hard % score gate early.
+
 ## Pitfalls
+
+- `rubric-guard` (`check_rubric_guard.sh`) reads static `GITHUB_EVENT_PATH`: adding a `rubric-approved` label and calling `gh run rerun` still uses the stale payload; trigger a fresh `pull_request` event (close/reopen PR or push a commit).
+- Sparse checkouts missing gitignored media junctions will report `DRIFT: catalog/assets.manifest.json` on `catalog sync --check`; classify as environmental (do not overwrite the tracked manifest).
+- Treat intentionally retired legacy gates/commands (e.g., `izumi pipeline blender-shots`, `izumi-stage-assets`, `check_rust_arch.py`, `workspace/gemini-drive-pack/`) as `OBSOLETE`, never as regressions.
 
 - Put `env` options before assignments (`env -u PYTHONPATH -u PYTHONHOME PATH="$PATH" cmd`); after an assignment, `env` treats the next flag as the command and exits 127.
 - A gate that dies during compile/link before running tests is not a test result; report the stage (compile/link/test) and exact error.

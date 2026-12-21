@@ -1,5 +1,7 @@
 # Drive doc/pack sync for IZUMI_STUDIO_RUST
 
+> **DEPRECATED (2026-12-22):** Mirror tài liệu `.md` và `skills/` lên Google Drive (`IZUMI-STUDIO-GEMINI` / `workspace/gemini-drive-pack/`) đã được ngưng sử dụng. SSOT duy nhất là GitHub + local `D:\AI` (`IZUMI_STUDIO_RUST` + `izumi-skills` + `sync-skills.ps1`). Giữ file này chỉ để tham khảo lịch sử cho đến khi `workspace/gemini-drive-pack/` được gỡ khỏi repo.
+
 Use when a change touches rule docs, presets, templates, `visuals.toml` docs, or the video pipeline, and the repo
 ships a Drive pack for the Gemini App (Nagi). The pack is a committed folder (`workspace/gemini-drive-pack/`),
 built from repo sources and pushed to Drive by the repo's scripts.
