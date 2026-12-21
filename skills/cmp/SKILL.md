@@ -1,14 +1,14 @@
 ---
 name: cmp
 description: >-
-  Commit, push, canh CI xanh rồi merge PR, dọn rác repo 2 lớp và ghi Sổ Cái Tổng.
+  Commit, push, canh CI xanh rồi merge PR, dọn rác repo 2 lớp (gồm cả file biên dịch trung gian Cargo/Rust) và ghi Sổ Cái Tổng.
   Kích hoạt khi người dùng gõ `/cmp` (có thể kèm commit message, ví dụ `/cmp fix typo`)
   hoặc yêu cầu "commit push merge", "commit push, canh ci xanh rồi merge, dọn rác repo rồi ghi sổ cái".
 ---
 
 # Quick Git Commit, Push, Watch CI, Merge & Cleanup (`/cmp`)
 
-Quy trình trọn gói và an toàn cho repository hiện tại: kiểm tra trạng thái, dọn rác lớp 1, commit/push, canh CI xanh rồi merge, dọn rác lớp 2 và ghi Sổ Cái Tổng.
+Quy trình trọn gói và an toàn cho repository hiện tại: kiểm tra trạng thái, dọn rác lớp 1, commit/push, canh CI xanh rồi merge, dọn rác lớp 2 (gồm file biên dịch trung gian Cargo/Rust) và ghi Sổ Cái Tổng.
 
 ## Các bước thực hiện
 
@@ -38,14 +38,20 @@ Quy trình trọn gói và an toàn cho repository hiện tại: kiểm tra tr�
 5. **Dọn rác lớp 2 (sau merge)**
    - Chạy `git fetch --prune origin` để dọn remote ref cũ.
    - Xóa các file scratch tạm sinh ra riêng trong lượt chạy này.
+   - **Dọn file biên dịch trung gian Cargo/Rust**: Nếu repo có `Cargo.toml` (ở thư mục gốc hoặc crate con như `src-tauri/Cargo.toml`) và tồn tại thư mục `target/` (hoặc `CARGO_TARGET_DIR` tùy chỉnh):
+     - Chỉ thực hiện **sau khi** commit, push, CI xanh và merge đã hoàn tất.
+     - Mặc định dọn các thư mục trung gian (`target/debug/`, `target/tmp/`, `target/release/build/`, `target/release/deps/`, `target/release/incremental/`, `target/release/.fingerprint/`), hoặc chạy `cargo clean` (kèm `--manifest-path <path>/Cargo.toml` cho crate con) khi không cần giữ binary release cục bộ.
+     - Nếu người dùng cần giữ lại file thực thi release (`target/release/*.exe` hoặc binary) thì giữ nguyên binary đích và chỉ xóa các thư mục trung gian nêu trên.
+     - Tuyệt đối không xóa `Cargo.toml`, `Cargo.lock` hay mã nguồn; báo gọn phần đã dọn (và dung lượng giải phóng ước tính nếu đo được).
    - Với nhánh local đã squash-merge: chỉ dùng `git branch -d`; nếu git từ chối thì để nguyên và hỏi người dùng trước khi dùng `git branch -D`. Tuyệt đối không chạy `git clean -fdx`.
 
 6. **Ghi Sổ Cái Tổng & báo cáo gọn**
    - Lấy tên tab đúng theo tên repo trên `git remote` (không lấy tên thư mục local) và ghi nhận dòng đại diện (`MERGE` / `PUSH` / `BLOCKED`) vào **Sổ Cái Tổng — Quản Lý Toàn Bộ Repo** (`1whr-l8_6BiIA8eW82e7cqYSfnxyqIBW5kG4oZjKoaYk`, 12 cột RAW: `Timestamp (+07) | Agent | Action | Branch | Commit SHA | PR # | Tóm tắt | File chính | CI / QC | Trạng thái | Next Step / Blocker | Link`).
    - Nếu thiếu connector Sổ Cái → in `[LEDGER_SYNC_PENDING] Tab: <repo_tab> | <12 cột>`.
-   - Báo ngắn gọn: nhánh, short SHA 7 ký tự (`git rev-parse --short=7 HEAD`), PR/trạng thái merge, kết quả CI, tình trạng dọn rác và ghi Sổ Cái.
+   - Báo ngắn gọn: nhánh, short SHA 7 ký tự (`git rev-parse --short=7 HEAD`), PR/trạng thái merge, kết quả CI, tình trạng dọn rác (gồm dọn build Cargo/Rust nếu áp dụng) và ghi Sổ Cái.
 
 ## Lưu ý môi trường Windows
 
 - Khi wrapper `gh` bị lỗi git WindowsApps (`fork/exec Access denied`), gọi thẳng `gh api repos/<owner>/<repo>/...`.
+- Nếu `cargo clean` hoặc xóa `target/` bị lỗi file-in-use / Access Denied (do `rust-analyzer` hoặc binary đang chạy), báo rõ đường dẫn bị khóa thay vì tự ý kill tiến trình khi chưa xin phép.
 - Trong bash/MSYS, không truyền `$TEMP` kiểu Unix trực tiếp cho Python native; dùng đường dẫn forward-slash từ `%TEMP%` (ví dụ `$(cygpath -m "$TEMP")`).
