@@ -6,7 +6,7 @@ Use this as a checklist when placing imported Drive artifacts into `apps/opencut
 
 - [ ] `visuals.toml` — schema `"izumi.visuals.toml/2"`, contains `# NOTE(Izumi/imeji_v2)` comments for AI image slots
 - [ ] `project.yaml` — lesson metadata (version, lesson id, title, lane, level, etc.)
-- [ ] `storyboard.json` — lesson storyboard with `asset_contract` listing blender_shots, ai_images, illustrations
+- [ ] `storyboard.json` — lesson storyboard with `asset_contract` listing stage_shots (legacy `blender_shots`), ai_images, illustrations
 - [ ] `<ten>.description.txt` — YouTube description
 - [ ] `<ten>.script.vi.txt` — Vietnamese script
 - [ ] `y-tuong.md` — creative concept note
@@ -24,7 +24,7 @@ Exactly 5 `.tsx` files:
 
 Forbidden: `make_visuals.py` must NOT be present.
 
-### `blender_shots/`
+### `stage_shots/` (legacy `blender_shots/` cho bài cũ)
 
 Metadata JSON files only (no `.mp4` from Drive):
 - [ ] `shot_01_farewell_stage.json`
@@ -43,5 +43,5 @@ Copy the 5 `.tsx` files to:
 ## Blockers to report
 
 - Missing `imeji-images/ai_0*.png` referenced by `# TODO(Izumi/imeji_v2)` in `visuals.toml`
-- Missing Blender `.mp4` shots (only `.json` metadata exists; `blender` may not be installed)
+- Missing Three.js stage assets / legacy Blender `.mp4` shots (only `.json` metadata exists)
 - `izumi gate coder` blocked on missing approval hashes

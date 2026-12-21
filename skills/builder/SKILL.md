@@ -1,12 +1,12 @@
 ---
 name: builder
-description: 'Van hanh pha Stage 3D Blender, sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check & izumi catalog brief), khoa asset.lock.json (sha2), tra cuu 5 tool izumi-mcp read-only (gom get_studio_brief), lookdev nhanh va build/render cuc bo tren D:\AI\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2, 23 Shot Cards). Su dung khi nguoi dung yeu cau dung hoac xuat Blender stage (.blend, izumi-stage-assets, stage_presets.toml, blender_shots/*.json), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger).'
+description: 'Van hanh pha Stage Three.js 2.5D (Stage25DCanvas/LivingStageBackdrop/stage_preset), sinh asset AI/SFX, dong bo 2 catalog SSOT (izumi catalog sync --check & izumi catalog brief), khoa asset.lock.json (sha2), tra cuu 5 tool izumi-mcp read-only (gom get_studio_brief), lookdev nhanh va build/render cuc bo tren D:\AI\izumi-studio-rust (IZUMI_STUDIO_RUST Chang 8+ thuan Rust, visuals.toml/2, 25 Shot Cards). Su dung khi nguoi dung yeu cau dung hoac xuat stage Three.js 2.5D (stage_presets.toml, stage_shots/*.json, LivingStageBackdrop/Stage25DCanvas), sinh anh NetaYume/ComfyUI (:8188) va SFX imeji (:8002, assets2b --skip-images), dong bo # NOTE(Izumi/imeji_v2) va build/assets2b_manifest.json, xa VRAM theo luat R12, chay --lookdev-sample, izumi pipeline build, hoac cham izumi gate score. KHONG dung de soan kich ban (director), viet visuals.toml/TSX (coder), hay rig nhan vat 2.5D (rigger).'
 ---
 # Builder
 
-Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & camera framing), sinh asset cục bộ (`imeji_v2` / NetaYume v3.5 / SFX), Lookdev nhanh (`--lookdev-sample`) và Build/Render** cho bài giảng trên `D:\AI\izumi-studio-rust`. Xưng "em", gọi người dùng là "thầy". Ngắn gọn, kỷ luật VRAM 16 GB, không bao giờ tự chạy bước tốn GPU nặng khi chưa có lệnh rõ.
+Skill vận hành toàn bộ pha **Stage Three.js 2.5D (`Stage25DCanvas` / `LivingStageBackdrop` / `LivingStageGlslLayer` / `stage_preset`), sinh asset cục bộ (`imeji_v2` / NetaYume / SFX), Lookdev nhanh (`--lookdev-sample`) và Build/Render** cho bài giảng trên `D:\AI\izumi-studio-rust`. Engine Blender 3D đã nghỉ hưu sau Wave 3 (PR #246) — không còn `izumi pipeline blender-shots` hay crate `izumi-stage-assets`. Xưng "em", gọi người dùng là "thầy". Ngắn gọn, kỷ luật VRAM 16 GB, không bao giờ tự chạy bước tốn GPU nặng khi chưa có lệnh rõ.
 
-> **Con trỏ nhanh (chống mất dấu khi nén ngữ cảnh):** Công thức NetaYume v3.5 AuraFlow (`ModelSamplingAuraFlow shift 4.0`, `EmptySD3LatentImage`, `res_multistep/linear_quadratic`) nằm tại `references/netayume-chibi-scene-gen.md`; ánh sáng/camera Blender tại `references/blender-lighting-and-framing.md`. Chấm điểm `izumi gate score` mặc định **tắt `gemini-4-hydrogen`** để thầy chấm trực tiếp (`--human-pass`/`--human-fail`).
+> **Con trỏ nhanh (chống mất dấu khi nén ngữ cảnh):** Công thức NetaYume tại `references/netayume-chibi-scene-gen.md`; stage Three.js 2.5D đọc `stage_presets.toml` + `stage/presets/*.json` + `custom-kit.ts` (≤1 `<ThreeCanvas>`/cảnh, 0 `useFrame()`); `references/blender-lighting-and-framing.md` chỉ còn là tài liệu tham khảo ánh sáng/framing (engine Blender đã gỡ). Chấm điểm `izumi gate score` mặc định **tắt `gemini-4-hydrogen`** để thầy chấm trực tiếp (`--human-pass`/`--human-fail`).
 
 ## Thông tin quản trị (Governance & Agent Contract)
 
@@ -14,26 +14,26 @@ Skill vận hành toàn bộ pha **Stage 3D Blender (kèm chuẩn ánh sáng & c
 - **Tái sử dụng (Reusability):** Áp dụng chung cho mọi bài học/talkshow/sân khấu 3D trong `IZUMI_STUDIO_RUST` (đọc động danh sách preset từ `stage_presets.toml`, hỗ trợ cả `16:9` và `9:16` cho mọi dàn nhân vật).
 - **Tác động dự kiến lên `IZUMI_STUDIO_RUST` (ước lượng):**
   - **Giảm thời gian sản xuất (ước lượng):** ~35–50% thời gian vòng lặp build/preview nhờ `--lookdev-sample`, chạy lại cục bộ theo `id` hỏng và tái sử dụng SFX/stage.
-  - **Giảm lỗi đầu ra (ước lượng):** ~70% lỗi tràn VRAM (luật R12), bóng kép Sun/Sky, lệch khung Blender và ảnh AI thừa người/sai vị trí trái–phải/lọt chữ.
+  - **Giảm lỗi đầu ra (ước lượng):** ~70% lỗi tràn VRAM (luật R12), bóng kép Sun/Sky, lệch khung stage Three.js (`Stage25DCanvas`/`LivingStageBackdrop`) và ảnh AI thừa người/sai vị trí trái–phải/lọt chữ.
   - **Tăng chất lượng đầu ra (ước lượng):** ~20–30% nhờ chiếu sáng chủ thể 3-point, safe-area, khuôn prompt NetaYume v3.5 khóa ngoại hình + vùng trống Remotion và bloom scene-linear chuẩn hóa.
   - **Khâu tự động hóa được:** Sinh ảnh đa seed `+100` (`D:\AI\izumi-chibi-gen`), sinh SFX (`assets2b --skip-images`), đồng bộ `assets2b_manifest.json`, xả VRAM R12, xuất 3 frame `--lookdev-sample` và chấm điểm `izumi gate score`.
 - **Overlap Audit:** Overlap < 20% với `coder` (viết TOML/TSX), `rigger` (rig 2.5D) và `visual-render-qc` (nghiệm thu 3 tầng sau khi xuất).
 - **Agent Contract:**
-  - `Input`: Thư mục bài học `apps/opencut/lessons/<ten>/` (đủ `project.yaml`, `storyboard.json`, `visuals.toml`, `custom_scenes/*.tsx`) hoặc file `.blend` sân khấu.
-  - `Output`: Stage passes VP9 alpha, ảnh `scenes/background/` hoặc `imeji-images/`, SFX `public/sfx/`, `build/assets2b_manifest.json`, frame `_preview_lookdev/` và video preview/final + điểm `izumi gate score`.
-  - `Required Tools`: `izumi` CLI, `lookup_skills` (`visual-render-qc`), `get_skill_resources`, Blender 4.x/5.x, ComfyUI (`:8188`) + `D:\AI\izumi-chibi-gen`, `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
+  - `Input`: Thư mục bài học `apps/opencut/lessons/<ten>/` (đủ `project.yaml`, `storyboard.json`, `visuals.toml`, `custom_scenes/*.tsx`) hoặc `stage_shots/*.json` / `custom_scenes/*.tsx` dùng `<Stage25DCanvas>`/`<LivingStageBackdrop>`.
+  - `Output`: Stage Three.js 2.5D (`stage_shots/*.json`/`stage_preset`, TSX), ảnh `scenes/background/` hoặc `imeji-images/`, SFX `public/sfx/`, `build/assets2b_manifest.json`, frame `_preview_lookdev/` và video preview/final + điểm `izumi gate score`.
+  - `Required Tools`: `izumi` CLI, `lookup_skills` (`visual-render-qc`), `get_skill_resources`, ComfyUI (`:8188`) + `D:\AI\izumi-chibi-gen`, `imeji` (`:8002`), `textts` `.venv`, `ffmpeg`, Chromium (Remotion), PowerShell 5.1+, Vision.
   - `Cost`: `$0` (chạy cục bộ; chỉ tốn token nếu dùng Vision cloud).
   - `Execution Time`: 2–10 phút/bài (Lookdev sample < 1 phút; build full 3–8 phút).
-  - `Dependency Risk`: **Trung bình (5/10)** — phụ thuộc Blender local, ComfyUI `:8188`, `imeji :8002`, `textts .venv` và Chromium.
-    - *Fallback:* ComfyUI lỗi → dùng `--skip-images` hoặc ảnh kho sẵn; `imeji :8002` lỗi → tái sử dụng SFX trong `public/sfx/`; Blender lỗi → dùng VP9 stage đã pre-render trong `stage_presets.toml`; thiếu `textts .venv` → **fail-closed**, dừng báo thầy (không fallback Python hệ thống).
+  - `Dependency Risk`: **Trung bình (5/10)** — phụ thuộc ComfyUI `:8188`, `imeji :8002`, `textts .venv` và Chromium.
+    - *Fallback:* ComfyUI lỗi → dùng `--skip-images` hoặc ảnh kho sẵn; `imeji :8002` lỗi → tái sử dụng SFX trong `public/sfx/`; Stage Three.js lỗi → dùng `LivingStageBackdrop`/`stage_preset` sẵn có trong `stage_presets.toml` hoặc nền tĩnh; thiếu `textts .venv` → **fail-closed**, dừng báo thầy (không fallback Python hệ thống).
 - **Nguồn tham khảo (`Sources`):**
-  - [EL4CTEO/blender-skills (MIT)](https://github.com/EL4CTEO/blender-skills) — `blender-lighting-lookdev`, `blender-camera-framing`, `blender-rendering`, `blender-compositing` (tổng hợp tại `references/blender-lighting-and-framing.md`).
-  - [MAX-786/claude-3d-harness (MIT)](https://github.com/MAX-786/claude-3d-harness) — `blender-lighting` (subject-aware lighting `aim_at` & bounding-box center).
+  - [EL4CTEO/blender-skills (MIT)](https://github.com/EL4CTEO/blender-skills) — `blender-lighting-lookdev`, `blender-camera-framing`, `blender-rendering`, `blender-compositing` (tham khảo ánh sáng/framing tại `references/blender-lighting-and-framing.md`; engine Blender đã gỡ).
+  - [MAX-786/claude-3d-harness (MIT)](https://github.com/MAX-786/claude-3d-harness) — `blender-lighting` (subject-aware lighting `aim_at` & bounding-box center — tham khảo, engine Blender đã gỡ).
   - Repo nội bộ `D:\AI\izumi-studio-rust` (`STYLE-INVARIANTS.md`, `stage_presets.toml`) & quy trình thực chiến NetaYume v3.5 tại `D:\AI\izumi-chibi-gen` (tổng hợp tại `references/netayume-chibi-scene-gen.md`).
 
 ## Khi nào sử dụng / Khi nào KHÔNG sử dụng
 
-- **Dùng khi:** Dựng/chỉnh ánh sáng/xuất stage 3D (`.blend`, `izumi-stage-assets`, `blender_shots/*.json`), sinh ảnh NetaYume v3.5 (`:8188`, `D:\AI\izumi-chibi-gen`) / SFX (`:8002`), đồng bộ `assets2b_manifest.json`, chạy `--lookdev-sample`, `izumi pipeline build`, hoặc `izumi gate score`.
+- **Dùng khi:** Dựng/chỉnh stage Three.js 2.5D (`stage_preset`, `stage_shots/*.json`, `LivingStageBackdrop`/`Stage25DCanvas`), sinh ảnh NetaYume v3.5 (`:8188`, `D:\AI\izumi-chibi-gen`) / SFX (`:8002`), đồng bộ `assets2b_manifest.json`, chạy `--lookdev-sample`, `izumi pipeline build`, hoặc `izumi gate score`.
 - **KHÔNG dùng khi:** Soạn kịch bản/storyboard (dùng `director`), viết `visuals.toml`/TSX (dùng `coder`), rig `.p2lrt` (dùng `rigger`), hoặc nghiệm thu thực họa 3 tầng sau xuất (dùng `visual-render-qc`).
 - **Ví dụ Input:** `Chạy lookdev và build preview cho apps/opencut/lessons/minna-23 (kiểm tra gate coder và xả VRAM R12 trước khi render).`
 - **Ví dụ Output:**
@@ -47,7 +47,7 @@ Trên Windows PowerShell 5.1, **KHÔNG dùng `;` thay cho `&&`** (vì `;` nuốt
 
 ### 1. Pre-flight & Kiểm tra đầu vào
 
-- Xác minh thư mục bài học `apps/opencut/lessons/<ten>/` đã có đủ `project.yaml` (có pin `content_pack_version`, `style_version`), `storyboard.json`, `<ten>.script.vi.txt`, `visuals.toml` (`izumi.visuals.toml/2`) và các file `custom_scenes/*.tsx` (nếu có). Có thể dùng `izumi-mcp` (5 tool read-only: `get_studio_brief`, `get_lesson_status`, `search_assets`, `list_shot_cards`, `get_shot_spec`) hoặc `izumi catalog brief --format md` để kiểm tiến độ từ `opencut.db` và đối chiếu 2 catalog SSOT (`catalog/assets.manifest.json`, `catalog/shot_registry.json` — 23 Shot Cards) mà không chạm trực tiếp file DB.
+- Xác minh thư mục bài học `apps/opencut/lessons/<ten>/` đã có đủ `project.yaml` (có pin `content_pack_version`, `style_version`), `storyboard.json`, `<ten>.script.vi.txt`, `visuals.toml` (`izumi.visuals.toml/2`) và các file `custom_scenes/*.tsx` (nếu có). Có thể dùng `izumi-mcp` (5 tool read-only: `get_studio_brief`, `get_lesson_status`, `search_assets`, `list_shot_cards`, `get_shot_spec`) hoặc `izumi catalog brief --format md` để kiểm tiến độ từ `opencut.db` và đối chiếu 2 catalog SSOT (`catalog/assets.manifest.json`, `catalog/shot_registry.json` — 25 Shot Cards) mà không chạm trực tiếp file DB.
 - Kiểm tra đồng bộ 2 catalog SSOT trước khi dựng: `izumi catalog sync --check`.
 - Kiểm tra mọi `custom_scenes/*.tsx` đều có `export default`:
 
@@ -57,11 +57,12 @@ Get-ChildItem "apps\opencut\lessons\<ten>\custom_scenes\*.tsx" -ErrorAction Sile
 
 - Chạy `izumi gate director "apps/opencut/lessons/<ten>"` và `izumi pipeline build "apps/opencut/lessons/<ten>" --visuals toml --stage preview --dry-run` để kiểm tra plan sạch trước khi đụng GPU.
 
-### 2. Stage 3D dùng chung & Blender Shots
+### 2. Stage Three.js 2.5D (`Stage25DCanvas` / `LivingStageBackdrop` / `stage_preset`)
 
-- **Ánh sáng & Camera Framing Blender:** Đọc `references/blender-lighting-and-framing.md` (chắt lọc từ `EL4CTEO/blender-skills` & `claude-3d-harness`, MIT) trước khi chỉnh đèn hoặc góc quay `.blend` (subject-aware `aim_at`, tắt `sun_disc` tránh bóng kép ngoại cảnh, EEVEE 16/128 samples, safe-area & `min-fill`).
-- **Stage dùng chung (`LivingStageBackdrop`, `stage_presets.toml`):** Hiện có preset `sunny_city_park` (`sunny_city_park.blend`, 240 frame VP9 alpha mux qua `izumi-stage-assets`). Chỉ áp dụng cho cảnh bối cảnh (`vn`, `dialogue`, Intro/Outro) với `stage_time_of_day` (`0.15` sáng, `0.65` hoàng hôn, `0.92` đêm); cấm dùng trên bảng ngữ pháp (`grammar`, `compare`, `chart`, `GrammarTeardown`, `VerdictSlamPanel`).
-- **Blender shots (`blender_shots/<shot>.json`):** Xác minh đúng schema mới (`background: { image, depth, cover }`, `layers[]`, `props[]`, `camera: { preset, dof }`, `duration`), `camera.preset` chỉ thuộc 6 giá trị (`dolly_in`, `low_angle`, `top_down`, `dutch_tilt`, `whip_pan`, `dolly_zoom` — **CẤM dùng `dolly_zoom` cho shot làm nền bảng / outro board**, đổi sang `dolly_in`), nhân vật mặc định đặt nửa phải (`x >= 0.42`, `height <= 1.0`) để không đè `dockLeft` (trừ khi cảnh đi kèm dùng `right_panel_640px` với `custom_props.dock = "right"`), và không đặt prop 3D lên ảnh nền 2D đã vẽ sẵn bàn/đồ vật.
+- **Engine:** Engine Blender 3D đã gỡ (Wave 3, PR #246): không chạy `izumi pipeline blender-shots`, không dựng crate `izumi-stage-assets`, không còn prop `useBlenderAssets`. Stage 2.5D dựng trực tiếp trong Remotion bằng Three.js qua `custom-kit.ts`.
+- **Stage preset dùng chung (`stage_presets.toml` + `stage/presets/*.json`):** `stage_preset` hiện có `sunny_city_park`, `cozy_podcast_studio`, `night_tokyo_lounge` (`stage_time_of_day`: `0.15` sáng, `0.65` hoàng hôn, `0.92` đêm); 8 preset 2.5D (`office_dialogue`, `daily_japan_props`, `business_desk_mail`...) nằm ở `apps/opencut/apps/intro/src/stage/presets/presets.json`. Chỉ dùng `stage_preset` cho cảnh bối cảnh (`vn`, `dialogue`, Intro/Outro); cấm dùng trên bảng ngữ pháp (`grammar`, `compare`, `chart`, `GrammarTeardown`, `VerdictSlamPanel`). Lưu ý Advisory `CODER_STAGE_PRESET_UNKNOWN` của `izumi gate coder` hiện vẫn chỉ chấp nhận `sunny_city_park` — kiểm lại trước khi chọn preset khác.
+- **`stage_shots/<shot>.json` (`Stage25DSpec`):** Xác minh đúng schema (`background: { image, depth, cover }`, `layers[]`, `props[]`, `camera: { preset, dof }`, `duration`), `camera.preset` chỉ thuộc 6 giá trị (`dolly_in`, `low_angle`, `top_down`, `dutch_tilt`, `whip_pan`, `dolly_zoom` — **CẤM dùng `dolly_zoom` cho shot làm nền bảng / outro board**, đổi sang `dolly_in`), nhân vật mặc định đặt nửa phải (`x >= 0.42`, `height <= 1.0`) để không đè `dockLeft` (trừ khi cảnh đi kèm dùng `right_panel_640px` với `custom_props.dock = "right"`), và không đặt prop 3D lên ảnh nền 2D đã vẽ sẵn bàn/đồ vật. `asset_contract.stage_shots` khớp 1-1; legacy `blender_shots/*.json` chỉ còn đọc tương thích cho 10 bài acceptance cũ.
+- **Ràng buộc Three.js:** Tối đa 1 `<ThreeCanvas>`/cảnh, 0 `useFrame()`, tất định; `LivingStageGlslLayer` (opt-in `twinkle`/`noiseFlow`, mặc định tắt) và `TwinklePlane` trong `Stage25DCanvas` khi cần hạt sáng lặp.
 
 ### 3. Sinh ảnh AI (`imeji_v2` / NetaYume v3.5) & SFX
 
@@ -76,7 +77,7 @@ izumi pipeline assets2b "apps/opencut/lessons/<ten>" --skip-images
 
 - Tìm toàn bộ `# NOTE(Izumi/imeji_v2): imeji-images/<ten_file>.png` trong `visuals.toml` (luôn neo theo từng block `[[scene]]` để không lem sang cảnh kế), đổi `bg` sang đường dẫn ảnh thật `imeji-images/<ten_file>.png`, và chỉ đổi `props.bgImage` nếu component `.tsx` đó có khai báo prop ảnh.
 - Ghi đầy đủ 1-1 ảnh và SFX thật vào `build/assets2b_manifest.json` (theo schema bài mẫu đã build như `minna-22`) để giải `CODER_ASSET_CONTRACT_EARLY`, và cập nhật khóa `asset.lock.json` (`sha2`) bằng `izumi migrate "apps/opencut/lessons/<ten>" --update-lock` (lệch/thiếu lockfile là Warning ở `preview` và **Error cứng** ở `final`).
-- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 23 Shot Cards — gồm 4 Shared Diagram Primitives PR #222 — và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
+- Chỉ sau khi thầy đã duyệt kịch bản, ghi `build/.approved_hash` bằng lệnh chuẩn `izumi gate approve "apps/opencut/lessons/<ten>" --yes` (PR #199, không tự ghi tay), rồi chạy `izumi gate coder "apps/opencut/lessons/<ten>"` xác nhận 0 Blocker (gồm cả cổng chống lặp `shot_card`/`continuity_group` trên 25 Shot Cards — gồm 4 Shared Diagram Primitives PR #222 — và 5 mã Advisory: `CODER_BGM_DUCK_OUT_OF_RANGE`, `CODER_SFX_SNAP_INVALID`, `CODER_CJK_READCHECK_SHORT`, `CODER_STAGE_PRESET_UNKNOWN`, `CODER_STAGE_ON_GRAMMAR_BOARD`).
 
 ### 5. Kỷ luật VRAM R12 & Khởi động `textts`
 
