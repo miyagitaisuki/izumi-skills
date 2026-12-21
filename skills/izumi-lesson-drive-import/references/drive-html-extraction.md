@@ -32,4 +32,4 @@
 |------|-----|------|
 | visuals.toml | `1rPwjyseRSA73d_umCDf8n7dmz4__yBlV` | file |
 | custom_scenes | `1TKVRNMPF5ieozeBbdUkOA64tLsGfW6wK` | folder |
-| blender_shots | `1zSyGOsEilkt3FmeB5jByYl_h4LfN6XfV` | folder |
+| blender_shots (legacy folder) | `1zSyGOsEilkt3FmeB5jByYl_h4LfN6XfV` | folder |

@@ -6,7 +6,7 @@ author: Aoi
 license: MIT
 metadata:
   hermes:
-    tags: [izumi, lesson-runner, pipeline, blender, imeji]
+    tags: [izumi, lesson-runner, pipeline, threejs, imeji]
     related_skills: [izumi-talk-rules, izumi-studio-rust-pr]
 ---
 
@@ -18,7 +18,6 @@ Thầy báo "chạy bài" hoặc "dựng bài" cho một bài mới (try-n2-*, m
 ## 0. Kiểm tra môi trường & nhánh Git
 - Kiểm tra `git branch --show-current`. Không tự commit file bài giảng vào nhánh/PR đang sửa code engine khác nếu thầy chưa cho phép.
 - Đường dẫn máy dev (`kouhaku-0706`):
-  - `blender.exe`: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (nếu `izumi doctor` báo thiếu, thêm vào `PATH` của phiên chạy; cũng thử ổ `D:/`).
   - `AIVIS_EXE`: `C:\Users\miyag\AppData\Roaming\textts-gui\aivis\Windows-x64\run.exe` (AivisSpeech Engine, port 10101) — cần bật trước bước `tts` của pipeline. Khởi động đúng cách: `run.exe --host 127.0.0.1 --port 10101` với cwd = thư mục chứa exe (như `services/textts/ai_tools/mcp_server.py::_ensure_aivis_running` làm); chạy tay thiếu cwd/args có thể nạp thiếu giọng. Kiểm tra bằng `curl http://127.0.0.1:10101/speakers`.
   - `imeji_v2` (port 8002): repo tại `D:\AI\izumi-studio-rust\services\imeji`.
     - Weights ảnh: `D:\AI\izumi-studio-rust\services\imeji\models\image\` — `dreamshaper_8.safetensors`, `v1-5-pruned-emaonly.safetensors`, `Illustrious-XL-v1.1.safetensors`.
@@ -30,7 +29,7 @@ Thầy báo "chạy bài" hoặc "dựng bài" cho một bài mới (try-n2-*, m
 - Chạy service đúng venv và cwd của nó: `textts` chỉ chạy bằng `services/textts/.venv` (Python hệ thống thiếu `aiohttp`); ComfyUI phải khởi động với cwd đúng thư mục ComfyUI mới thấy `torch`/`comfy`; AivisSpeech đã nêu ở trên (cwd = thư mục chứa exe).
 
 ## 1. Đặt file & kiểm tra cấu trúc
-- Nếu bài nằm trên Drive, tải đủ file về `apps/opencut/lessons/<ma-bai>/` (`project.yaml`, `storyboard.json`, `visuals.toml`, `*.description.txt`, `*.script.vi.txt`, `y-tuong.md`, `custom_scenes/*.tsx`, `blender_shots/shot_*.json`).
+- Nếu bài nằm trên Drive, tải đủ file về `apps/opencut/lessons/<ma-bai>/` (`project.yaml`, `storyboard.json`, `visuals.toml`, `*.description.txt`, `*.script.vi.txt`, `y-tuong.md`, `custom_scenes/*.tsx`, `stage_shots/shot_*.json`).
 - Bắt buộc không có `make_visuals.py`. Copy `custom_scenes/*.tsx` sang `apps/opencut/apps/intro/src/lesson/_custom_scenes/<ma-bai>/` để `tsc` quét.
 
 ## 2. Gate Director & TypeScript
@@ -67,9 +66,9 @@ Thầy báo "chạy bài" hoặc "dựng bài" cho một bài mới (try-n2-*, m
 - Chuyển đổi: `[izumi]`→`[1]`, `[fumi]`→`[2]`, `[hana]`→`[3]`; gộp mỗi dòng `#vi: dịch` vào dòng JP trước đó thành `JP // dịch`; giữ nguyên các dòng `##` (chapter) và `[pause=...]`.
 - Ghi đè trực tiếp `try-n2-16-21.script.vi.txt` sau chuyển đổi (bản gốc trên Drive dùng thẻ chữ, bài cũ dùng thẻ số).
 
-## 4. Render Blender shots
-- Kiểm tra `apps/opencut/apps/intro/public/blender-shots/<ma-bai>/*.mp4`.
-- Nếu thiếu, dùng `blender.exe` render từ các file `blender_shots/shot_*.json`.
+## 4. Stage Three.js 2.5D
+- Stage 2.5D dựng trực tiếp trong Remotion bằng `Stage25DCanvas`/`LivingStageBackdrop` + `stage_preset` (Wave 3 đã gỡ engine Blender: không còn bước render `blender-shots` hay `blender.exe`).
+- Kiểm `stage_shots/*.json` (nếu bài dùng) khớp `asset_contract.stage_shots`; legacy `blender_shots/*.json`/`public/blender-shots/*.mp4` chỉ còn cho 10 bài acceptance cũ.
 
 ## 5. Duyệt TSX, Gate Coder & Build Preview
 - **KHÔNG** tự ý chạy `approve-tsx`. Dừng lại xin phép thầy duyệt `custom_scenes/*.tsx` trước.
@@ -85,16 +84,16 @@ Thầy báo "chạy bài" hoặc "dựng bài" cho một bài mới (try-n2-*, m
 ## 5b. Sửa layout/mark/highlight trong custom scene TSX
 - Sửa file trong `lessons/<ma-bai>/custom_scenes/*.tsx` **và** copy sang `apps/opencut/apps/intro/src/lesson/_custom_scenes/<ma-bai>/` (build đọc từ src). Thiếu bước copy → preview không phản ánh sửa đổi.
 - Sau khi sửa TSX, hash trong `build/.approved_tsx_hash` lệch → phải chạy lại `izumi gate approve-tsx <ma-bai> --yes` (với sự đồng ý của thầy cho lần sửa này) rồi `gate coder` mới PASS.
-- Mẫu đã dùng: `GrammarFormulaDeck` thêm layout `left_panel_660px` (mirror của `right_panel_640px`: width 660, `marginRight: auto`, padding trái lớn) cho cảnh Blender nhân vật ở phải; `NuanceCompareMatrix` đổi `mark = "×"/red` (sai) thành `▲`/`sun` (cảnh báo bẫy, trung tính) khi cả hai cột đều đúng; `SummaryCheatSheet` (shadowing) tính `activeIdx` theo `frame/safeDuration` để highlight dòng đang đọc (border navy đậm + opacity 1) và mờ nhẹ (0.55) các dòng khác.
+- Mẫu đã dùng: `GrammarFormulaDeck` thêm layout `left_panel_660px` (mirror của `right_panel_640px`: width 660, `marginRight: auto`, padding trái lớn) cho cảnh stage có nhân vật ở phải; `NuanceCompareMatrix` đổi `mark = "×"/red` (sai) thành `▲`/`sun` (cảnh báo bẫy, trung tính) khi cả hai cột đều đúng; `SummaryCheatSheet` (shadowing) tính `activeIdx` theo `frame/safeDuration` để highlight dòng đang đọc (border navy đậm + opacity 1) và mờ nhẹ (0.55) các dòng khác.
 - Furigana title: `第{だい}2課{にか}` bị dồn chữ — tách thành `第{だい}2{に}課{か}` để ruby căn đúng từng kanji.
 - Custom scene crash đồng loạt mà `tsc` vẫn xanh: `dom audit` báo `CUSTOM_SCENE_CRASH` cho MỌI custom scene + frame render hiện chữ đỏ `Missing custom_scene component: <lesson>/<Tên>` — kiểm tra `export default` trong file gốc `custom_scenes/` trước tiên. Registry import bằng default import nên thiếu nó là mọi component thành `undefined` (gate hash không phát hiện thiếu export, `tsc` chỉ quét bản copy trong `src/` nên có thể lệch với file gốc).
 
 ## 6. Kiểm tra Preview
-- Xuất danh sách đường dẫn các ảnh preview quan trọng (`01-title`, cảnh Blender giữa bài, các `custom_scenes`). `manifest.json` trong `_preview/` map `scene_id` → file ảnh.
+- Xuất danh sách đường dẫn các ảnh preview quan trọng (`01-title`, cảnh stage giữa bài, các `custom_scenes`). `manifest.json` trong `_preview/` map `scene_id` → file ảnh.
 - Scene `call = "dialogue"` (ví dụ s15) có thể **không xuất hiện** trong preview manifest (24 frames chỉ gồm title/custom_scene/practice). Nếu thầy cần ảnh s15, trích frame từ video đã render bằng ffmpeg thay vì sửa code preview: `ffmpeg -y -ss <giữa khoảng cue của s15> -i <lesson_dir>/<ten>.visuals.mp4 -frames:v 1 -q:v 2 <lesson_dir>/_preview/15-dialogue-cue65.jpg`. Xác định khoảng giây của s15 từ `_logs/preview.log` (các dòng `cues A–B` kề trước/sau). Đặt tên file rõ ràng và báo thầy đây là frame trích từ video, không nằm trong manifest gốc.
 - **`gate score` cần preview tươi**: sau khi sửa `visuals.toml`/TSX, `.visuals.json` cũ sẽ bị coi là stale → score FAIL 0/100 kèm `CODER_ASSET_CONTRACT_DROPPED` dù `gate coder` PASS. Thứ tự đúng: build preview xong mới chạy `izumi gate score <ma-bai>`.
 - Preview gate đòi `_preview/inputs.sha256.json` mà native `pipeline build` không tự ghi (chỉ legacy step4 ghi) — thiếu file sau build tươi là kẽ hở engine, không phải preview hỏng. Đối chiếu định dạng trong `crates/izumi-pipeline/src/preview_stamp.rs` để chẩn đoán; vá engine hoặc quy trình thay thế đều cần duyệt riêng, không tự ghi file gate cho qua. Sau MỌI lần sửa input (visuals, tsx, shot json) phải tính lại stamp rồi mới chạy gate, nếu không gate báo `stale preview` oan dù preview vừa build xong.
-- `CODER_ASSET_CONTRACT_DROPPED`: đọc hàm kiểm trước khi suy đoán — `check_asset_contract` (`crates/izumi-gate/src/scorecard.rs`, ~dòng 219–250) CHỈ bắt id có trong `expected` mà thiếu trong `delivered`; id dư trong `delivered` bị bỏ qua hoàn toàn. Hai bên dùng CÙNG chuẩn id (`ai_images/<ten>`, `illustrations/<Ten>`, `blender_shots/<ten>`, `sfx/<prompt>`), nên đừng kết luận "engine so tên file `.png` với asset ID".
+- `CODER_ASSET_CONTRACT_DROPPED`: đọc hàm kiểm trước khi suy đoán — `check_asset_contract` (`crates/izumi-gate/src/scorecard.rs`, ~dòng 219–250) CHỈ bắt id có trong `expected` mà thiếu trong `delivered`; id dư trong `delivered` bị bỏ qua hoàn toàn. Hai bên dùng CÙNG chuẩn id (`ai_images/<ten>`, `illustrations/<Ten>`, `stage_shots/<ten>` (legacy `blender_shots/<ten>`), `sfx/<prompt>`), nên đừng kết luận "engine so tên file `.png` với asset ID".
 - Cách chẩn đoán đúng: đọc `build/expected_contract.json` + `build/delivered_contract.json`, so từng lớp bằng script và in rõ `MISSING in delivered` / `EXTRA in delivered`. Nếu `expected ⊆ delivered` → 0 drop, báo cáo cũ là artifact (score chấm trước khi asset được sinh) → build lại rồi chấm lại. Chỉ khi in ra MISSING thật mới kết luận thiếu asset; không sửa code Rust khi chưa được duyệt.
 - Manifest khô không qua cổng: `assets2b --dry-run` chỉ ghi `request` (không `asset_id`/`disk_path`) nên delivered luôn rỗng. Đăng ký file thật bằng `build/assets2b_manifest.json` mới nhất (`images: {scene: [{asset_id không đuôi, disk_path tuyệt đối}]}`; sfx thêm `key`+`prompt`+file thật) — engine chọn manifest mới nhất (`assets2b_manifest.json` đè `imeji_assets.json`), `asset_id` phải khớp đúng tên contract.
 - Nếu đang dùng model có thị giác (VL) thì tự soi lỗi chữ đè hình/tràn khung; nếu đang dùng model Text-only thì gửi đường dẫn ảnh để thầy kiểm tra.
@@ -126,7 +125,7 @@ Thầy báo "chạy bài" hoặc "dựng bài" cho một bài mới (try-n2-*, m
 
 - **custom_scenes bắt buộc `export default` + chạy `tsc` SAU khi đồng bộ copy:** registry import kiểu default; thiếu là 100% custom scene crash lúc render mà `tsc` lần đầu có thể không tố (copy stale). Sửa tsx xong phải ký lại `build/.approved_tsx_hash`.
 - **NOTE asset đặt ngay trước scene CÓ slot bg dùng nó:** NOTE nằm trước scene practice (không có slot) sẽ bị updater bỏ sót; kiểm tra mapping NOTE → scene bằng script trước khi build.
-- **Shot Blender giữ nhân vật nửa PHẢI** (quy ước `dockLeft` + `DOCK_RIGHT` của engine dồn nội dung sang trái); render xong đọc ngay `*.layout.json` kiểm bbox, sai bên thì sửa `x` và render lại trước khi đi tiếp.
+- **Stage shot (`stage_shots/*.json`) giữ nhân vật nửa PHẢI** (quy ước `dockLeft` + `DOCK_RIGHT` của engine dồn nội dung sang trái); render xong đọc ngay `*.layout.json` kiểm bbox, sai bên thì sửa `x` và render lại trước khi đi tiếp.
 - **Ảnh AI qua ComfyUI khi imeji mất weights:** smoke test 1 ảnh trước; prompt nền luôn kèm phủ định (`no vehicles`, `no text/letters`, `balanced daylight`, `no overexposure`); vision-QC 100% ảnh trước khi ghi `visuals.toml`; xong gọi `POST /free` + tắt hẳn ComfyUI để xả VRAM (R12).
 - **Gate preview báo thiếu `_preview/inputs.sha256.json`:** native path không tự ghi stamp (chỉ legacy step4 ghi); tính lại đúng thuật toán `preview_stamp.rs` từ file hiện tại rồi build tiếp, đồng thời báo lỗi engine để vá gốc.
 - **SFX dùng chung trong `public/sfx/`:** trước khi ghi đè file tracked, kiểm tra bài khác có dùng chung tên file với prompt hợp đồng khác không — cùng tên nhưng khác asset thì đặt tên file riêng cho bài mới, giữ nguyên file chung (gate so khớp theo prompt chuẩn hóa, không theo tên file, nên tên riêng vẫn qua cổng).

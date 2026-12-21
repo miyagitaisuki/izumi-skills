@@ -16,8 +16,8 @@ import { AbsoluteFill, Img, staticFile } from "remotion";
 </AbsoluteFill>
 ```
 
-## 2. Video nền (Blender `.mp4`)
-- **Trong `custom_scenes/*.tsx`:** **KHÔNG** tự nhúng `<OffthreadVideo>`/`<Video>` cho Blender shot vì `visuals.toml` đã gắn qua `bg = "blender-shots/<ten>/<shot>.mp4"`.
+## 2. Video nền (video/stage)
+- **Trong `custom_scenes/*.tsx`:** **KHÔNG** tự nhúng `<OffthreadVideo>`/`<Video>` cho nền video/stage đã gắn qua `visuals.toml` (`bg = ...` hoặc `stage_preset`).
 - **Trong `apps/intro`:** Ưu tiên `<OffthreadVideo>` (từ `remotion`, luôn có sẵn) trước `<Video>` (chỉ dùng từ `@remotion/media` khi đã xác minh gói có trong `apps/intro/package.json`), kèm `muted` để render xác định từng frame. Khi dùng `trimBefore` / `durationInFrames` / `from`, luôn nhân theo `fps` từ `useVideoConfig()`.
 
 ## 3. `<Sequence>` & `<TransitionSeries>`

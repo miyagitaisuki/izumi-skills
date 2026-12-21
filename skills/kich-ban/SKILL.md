@@ -16,7 +16,7 @@ Soạn kịch bản bài giảng tiếng Nhật dạng `.script.vi.txt` (hoặc 
   - *Giảm lỗi:* `~70–80% (ước lượng)` lỗi đọc sai âm kanji/rendaku trên AivisSpeech, lỗi lộ tiếng Việt vào luồng TTS, lỗi nhầm dấu `|` của QBank hoặc thiếu `[pause=5000]` ở câu luyện tập.
   - *Tăng chất lượng đầu ra:* `~25–35% (ước lượng)` độ mượt nhịp đọc và tính sư phạm nhờ câu ngắn gọn cho TTS, tình huống trước công thức và nhịp nghỉ chuẩn.
   - *Tự động hóa pipeline:* Tự động hóa kiểm tra cú pháp thoại đầu vào cho `izumi gate director` và `izumi pipeline build --dry-run` (tránh vòng sửa tay sau khi đã render audio).
-- **Overlap Audit:** Overlap `~25%` (`< 30%`, giữ riêng) với `director` (chỉ giao nhau ở quy tắc furigana `漢字{かな}` và ngôn ngữ Việt/Nhật; `kich-ban` chỉ làm file `.script.vi.txt` lẻ, còn `director` dựng trọn bộ `project.yaml`, `y-tuong.md`, `storyboard.json`, `blender_shots/*.json`). Overlap `0%` với `coder`, `builder`, `rigger`.
+- **Overlap Audit:** Overlap `~25%` (`< 30%`, giữ riêng) với `director` (chỉ giao nhau ở quy tắc furigana `漢字{かな}` và ngôn ngữ Việt/Nhật; `kich-ban` chỉ làm file `.script.vi.txt` lẻ, còn `director` dựng trọn bộ `project.yaml`, `y-tuong.md`, `storyboard.json`, `stage_shots/*.json`). Overlap `0%` với `coder`, `builder`, `rigger`.
 - **Agent Contract:**
   - `Input`: Dữ liệu giáo trình nguồn (từ vựng, ngữ pháp, hội thoại) + mã bài `<ma-bai>` + trình độ JLPT (N5–N1 / thương mại) + tùy chọn dàn vai `[1]/[2]/[3]`.
   - `Output`: File `apps/opencut/lessons/<ma-bai>/<ma-bai>.script.vi.txt` (UTF-8 không BOM, LF) + bảng rà soát furigana/luyện tập + lệnh kiểm nhanh trên PowerShell 5.1.
@@ -30,7 +30,7 @@ Soạn kịch bản bài giảng tiếng Nhật dạng `.script.vi.txt` (hoặc 
   - [skindhu/skind-skills — `educational-video-creator/SKILL.md` (MIT)](https://github.com/skindhu/skind-skills/blob/main/skills/educational-video-creator/SKILL.md) — cấu trúc kịch bản giải thích giáo dục chuẩn hóa cho pipeline TTS + video.
   - SSOT nội bộ đối chiếu trên repo: `izumi-studio-rust/crates/izumi-gate/src/director.rs` & chuẩn furigana `漢字{かな}` của `IZUMI_STUDIO_RUST`.
 - **Khi nào dùng:** Khi cần soạn riêng file kịch bản thoại `.script.vi.txt` / `.script.txt` từ giáo trình, hoặc rà soát/chuẩn hóa furigana `漢字{かな}` cho bài học tiếng Nhật trước khi dựng video.
-- **Khi nào KHÔNG dùng:** Không dùng khi cần dựng trọn bộ đạo diễn gồm `project.yaml`, `storyboard.json`, `blender_shots/*.json` (dùng `director`), không dùng cho câu hỏi trắc nghiệm QBank dùng cú pháp `{漢字|かな}` (dùng `qbank-ra-de`), không dùng để viết `visuals.toml`/TSX (dùng `coder`).
+- **Khi nào KHÔNG dùng:** Không dùng khi cần dựng trọn bộ đạo diễn gồm `project.yaml`, `storyboard.json`, `stage_shots/*.json` (dùng `director`), không dùng cho câu hỏi trắc nghiệm QBank dùng cú pháp `{漢字|かな}` (dùng `qbank-ra-de`), không dùng để viết `visuals.toml`/TSX (dùng `coder`).
 - **Ví dụ Input:** `Soạn file minna-13.script.vi.txt cho Minna no Nihongo Bài 13 (N5): ngữ pháp 〜がほしいです, 3 ví dụ, 1 hội thoại ngắn và 3 câu luyện tập kèm [pause=5000].`
 - **Ví dụ Output:** File `apps/opencut/lessons/minna-13/minna-13.script.vi.txt` UTF-8 (LF) đủ 6 mục (`## Mở bài` → `## Tổng kết`), 100% kanji N5 gắn `漢字{かな}`, 0 ký tự `|`, kèm lệnh `izumi gate director "apps/opencut/lessons/minna-13"`.
 

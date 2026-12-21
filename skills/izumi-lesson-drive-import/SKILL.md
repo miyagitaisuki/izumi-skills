@@ -21,7 +21,7 @@ Importing a new lesson's artifacts from a shared Google Drive folder into `apps/
 
 2. **Download via the direct export endpoint.** `curl -sL --max-time 90 -H "User-Agent: Mozilla/5.0" -o <name> "https://drive.google.com/uc?export=download&id=<ID>"`. Verify HTTP 200 and non-zero file size before placing.
 
-3. **Create the lesson folder.** Under `apps/opencut/lessons/<ten>/`: root files (`visuals.toml`, `project.yaml`, `storyboard.json`, `<ten>.description.txt`, `<ten>.script.vi.txt`, `y-tuong.md`); `custom_scenes/` with exactly the 5 `.tsx` files (no `make_visuals.py`); `blender_shots/` with the 2 `shot_*.json` metadata files.
+3. **Create the lesson folder.** Under `apps/opencut/lessons/<ten>/`: root files (`visuals.toml`, `project.yaml`, `storyboard.json`, `<ten>.description.txt`, `<ten>.script.vi.txt`, `y-tuong.md`); `custom_scenes/` with exactly the 5 `.tsx` files (no `make_visuals.py`); `stage_shots/` with the 2 `shot_*.json` metadata files (legacy `blender_shots/` chỉ còn cho bài cũ).
 
 4. **Mirror .tsx into the intro app source tree.** Copy the 5 `.tsx` files into `apps/opencut/apps/intro/src/lesson/_custom_scenes/<ten>/` so `bunx tsc --noEmit` can type-check them against `custom-kit`.
 
@@ -39,7 +39,7 @@ Importing a new lesson's artifacts from a shared Google Drive folder into `apps/
 
 - Drive folder pages may return an empty body without a browser User-Agent; always include `-H "User-Agent: Mozilla/5.0 ..."`.
 - `visuals.toml` contains `# TODO(Izumi/imeji_v2)` comments pointing to `imeji-images/ai_0*.png` that may not exist yet. Do not fabricate or guess image paths — report them as missing.
-- Blender `.mp4` shots are not delivered as video files from Drive; only `shot_*.json` metadata exists. The `blender` binary may not be installed on the machine (`doctor` reports `blender: not found`) — render must happen elsewhere or be reported as a blocker.
+- Legacy Blender `.mp4` shots are not delivered as video files from Drive; only `shot_*.json` metadata exists. Bài mới dùng Three.js stage (`Stage25DCanvas`/`LivingStageBackdrop`/`stage_preset`) nên không cần render Blender; chỉ báo thiếu asset nếu bài cũ còn trỏ `blender-shots/*.mp4`.
 - `izumi gate coder` will FAIL on `CODER_APPROVAL_HASH` and `CODER_APPROVAL_TSX` until thầy runs `gate approve-tsx --yes`; this is a gating step, not a code error.
 - `vislib_toml` runs **before** `tts` in the preview pipeline stage. Scenes with `call = "conv"` and numeric `cue`/`until` fail with `KeyError: 0` if audio lines are not yet generated. Either pre-run `izumi pipeline tts` or convert conv scenes with audio-dependent cues to `vn`.
 - IMEJI v2 API uses model **keys** (`sd15_fp16`, `sd15_base`, ...), **not** filenames (`dreamshaper_8.safetensors`). Width/height are capped at 1024px — requesting 1920x1080 returns a validation error.

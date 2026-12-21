@@ -12,7 +12,7 @@ Chuỗi vận hành: `/plan-care` (hỏi, ra Bản chốt R1…Rn) → **`/dau-g
 
 - Dùng: ngay sau khi `/plan-care` có Bản chốt được duyệt; khi gọi `/dau-gau`; trước khi giao việc cho `director`, `coder` hay AI/phiên khác; khi yêu cầu còn mơ hồ ("đẹp", "chạy mượt", "đầy đủ").
 - Không dùng: hậu kiểm sau khi làm (→ `/con-do`); việc chỉ 1 thao tác hiển nhiên.
-- **Với `director` / `coder`:** hợp đồng là **sàn chất lượng tối thiểu, không phải trần** (khuyến khích vượt chuẩn thẩm mỹ trong Channel DNA) và là ràng buộc cao nhất. Gate nội bộ của chúng chỉ là lớp kiểm thêm, không thay hợp đồng; tự báo "đạt" không có giá trị nghiệm thu — chỉ `/con-do` đối chiếu hợp đồng mới chốt. Riêng chặng `director` bài giảng IZUMI nên khóa đủ trọn bộ đầu vào (`project.yaml`, `storyboard.json`, `<ten>.script.vi.txt`, `blender_shots/*.json`) trong cùng chặng để chặng `coder` nối thẳng không phải tạo bù.
+- **Với `director` / `coder`:** hợp đồng là **sàn chất lượng tối thiểu, không phải trần** (khuyến khích vượt chuẩn thẩm mỹ trong Channel DNA) và là ràng buộc cao nhất. Gate nội bộ của chúng chỉ là lớp kiểm thêm, không thay hợp đồng; tự báo "đạt" không có giá trị nghiệm thu — chỉ `/con-do` đối chiếu hợp đồng mới chốt. Riêng chặng `director` bài giảng IZUMI nên khóa đủ trọn bộ đầu vào (`project.yaml`, `storyboard.json`, `<ten>.script.vi.txt`, `stage_shots/*.json`) trong cùng chặng để chặng `coder` nối thẳng không phải tạo bù.
 
 ## Bước 1: Lấy nguồn yêu cầu (không bịa thông số)
 
