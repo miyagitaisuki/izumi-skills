@@ -5,7 +5,7 @@
 - Mỗi cảnh là `[[scene]]` với `call = "vn" | "dialogue" | "practice" | "conv" | "custom_scene"`, hỗ trợ `id`, `shot_card` (khớp **28 Shot Cards** trong `catalog/shot_registry.json`, tra sống qua `izumi-mcp` v2: `get_studio_brief`/`list_shot_cards`/`get_shot_spec` hoặc `izumi catalog brief --role coder`; trường `signal` và `reference_patterns` từ `catalog/card_signals.json` chỉ là gợi ý advisory, không khóa cứng) và `continuity_group` (chỉ miễn trừ lặp `A-A` cho chuỗi cảnh chung `stage_preset` hoặc `shot_card` sân khấu `living_stage_backdrop` / `stage_preset:*`).
 - Neo thời gian bằng `cue = <int>`, `until = <int>` (hoặc `span = [c0, c1]` cho `custom_scene`). **Cấm** giây cứng, hex màu tay, và viết `.visuals.json` bằng tay.
 - **Cờ & khóa cấp `[[scene]]` bắt buộc nhớ:**
-  - `allow_static = true`: gắn trực tiếp trên `[[scene]]` cho cảnh luyện đọc/shadowing `> 8s` theo ghi chú của `storyboard.json` (đồng thời tắt Ken Burns trong `.tsx` tương ứng).
+  - `allow_static = true`: **CHỈ** dùng cho prop `allowStatic={true}` của `SummaryCheatSheet` trong `.tsx` cho cảnh luyện đọc/shadowing `> 8s` (tắt Ken Burns/entrance motion tương ứng); **KHÔNG đặt khóa `allow_static = true` lên `[[scene]]` có `call = "vn"`** vì parser `vislib_toml` báo `khoá lạ "allow_static"`.
   - `caption_safe = true`: bật vùng an toàn phụ đề trên cảnh cần chừa không gian sub.
   - `hide_sprite = true`: **BẮT BUỘC** gắn trên cảnh dùng nền video/ảnh đã có nhân vật dựng sẵn (cả cảnh `title_card` mở đầu lẫn `custom_scene` dùng layout `right_panel_640px`) để tránh trùng 2 sprite và tránh `OVERLAP_COLLISION`.
   - **4 khóa mới hợp lệ trên cả 5 loại cảnh (PR #169 & PR #172 — `crates/izumi-vislib/src/visuals_toml.rs`):**
@@ -52,9 +52,16 @@
   - `SHOT_REPEAT_ABA` / `STAGE_PRESET_REPEAT_ABA`: cấm mẫu `A-B-A` (quay lại cùng 1 `shot_card` / `stage_preset` ngay sau 1 cảnh xen giữa).
   - `SHOT_REPEAT_DOMINANCE` / `STAGE_PRESET_REPEAT_DOMINANCE`: cấm 1 `shot_card` (dùng `>= 2` lần) chiếm `> 40%` tổng số cảnh của bài (`scenes.len()`).
 - **Kiểm tra `asset.lock.json` (`sha2`, PR #186):** Thiếu hoặc lệch hash lockfile là Warning ở `preview` và **Error cứng** ở `final`.
+- **Cảnh báo `CODER_DOUBLE_TEXTURE_STACK`:** Không bật đồng thời `tactile` (`"washi_grain"`, `"blueprint_grid"`, `"halftone_accent"`) trên `CustomSceneFrame` trong `.tsx` **và** `overlay = { kind = "washi_paper" }` trên `[[scene]]` tương ứng trong `visuals.toml` — chỉ giữ 1 lớp texture giấy duy nhất.
 - **5 Cảnh báo Advisory (`Severity::Warning`, PR #169 & PR #172) phải giữ sạch (0 Warning):**
 1. **`CODER_BGM_DUCK_OUT_OF_RANGE`**: `bgm_duck_before_ms` ngoài khoảng `0..=1000` (khuyến nghị `350..=600` ms theo `STYLE-INVARIANTS.md` §7).
 2. **`CODER_SFX_SNAP_INVALID`**: `sfx_snap_frame < 0`.
 3. **`CODER_CJK_READCHECK_SHORT`**: `anchor.duration_s` (hoặc `duration_s`) ngắn hơn `max(2.5, cjk_chars / 4.5 + 1.5)` giây cho chữ Nhật trong `question` hoặc `props` (`jp`, `rule`, `text`, `verdict`, `headline`).
 4. **`CODER_STAGE_PRESET_UNKNOWN`**: `stage_preset` khác `"sunny_city_park"` (Advisory hiện chỉ chấp nhận giá trị này; `stage_presets.toml` còn `cozy_podcast_studio`, `night_tokyo_lounge`).
 5. **`CODER_STAGE_ON_GRAMMAR_BOARD`**: gắn `stage_preset` trên cảnh có `kind` thuộc `grammar | compare | chart` hoặc `component` thuộc `GrammarTeardown | VerdictSlamPanel`.
+
+## 5. Chữ ký hàm `vislib_toml` & Lưu ý MCP Windows (đã xác minh từ `minna-27`)
+- **`compare()`**: bắt buộc **5 tham số vị trí** `(title, left_title, left_items, right_title, right_items)` — không hỗ trợ kwargs `left_note` / `right_note`.
+- **`grammar()`**: `kwargs.join` chỉ nhận `"+"` hoặc `"→"` (cấm `"vs"`).
+- **`[short]` (`profile = "situation_mini"`)**: trong `beats[].text` phải tô sáng **đúng 1** cụm `[[...]]` (2 cụm trở lên sẽ rớt guardrail).
+- **Lệch đường dẫn & Windows `\\?\` trên MCP**: `izumi_gate_check` nhận `apps/opencut/lessons/<ten>`, còn `opencut__gate_coder` nhận `lessons/<ten>`. Trên Windows, MCP `izumi_validate_visuals` có thể gãy `TS18003` do tiền tố `\\?\` trong `build/.tsconfig.custom_gate.json` → luôn đối chiếu lại `CODER_TSX_TSC` bằng CLI `izumi gate coder "apps/opencut/lessons/<ten>"`.
