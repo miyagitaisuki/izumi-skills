@@ -12,10 +12,10 @@
         * Izumi (Antigravity):
             - Chinh: %USERPROFILE%\.gemini\config\skills
             - Phu (cap nhat in-place neu da ton tai): %USERPROFILE%\.agents\skills
-    - Phan tach dung pham vi 41 skill chuan SSOT:
-        * 23 Core skills  -> dong bo cho ca Aoi va Izumi
-        * 10 Aoi skills   -> chi dong bo cho Aoi (tong 33)
-        * 8 Izumi skills  -> chi dong bo cho Izumi (tong 31)
+    - Phan tach dung pham vi 42 skill chuan SSOT:
+        * 24 Core skills  -> dong bo cho ca Aoi va Izumi
+        * 10 Aoi skills   -> chi dong bo cho Aoi (tong 34)
+        * 8 Izumi skills  -> chi dong bo cho Izumi (tong 32)
     - So sanh bang SHA-256 (chuan hoa LF cho file text, bo qua __pycache__/*.pyc).
     - Bao ve du lieu local: khi -Mode Pull, neu file local moi hon SSOT se BO QUA va canh bao
       tru khi co co -Force. Khong tu y xoa file EXTRA_LOCAL.
@@ -62,7 +62,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# --- Danh sach 41 skill chuan SSOT (miyagitaisuki/izumi-skills main) ---
+# --- Danh sach 42 skill chuan SSOT (miyagitaisuki/izumi-skills main) ---
 $CoreSkills = @(
     "plan-care",
     "dau-gau",
@@ -79,6 +79,7 @@ $CoreSkills = @(
     "builder",
     "kich-ban",
     "remotion-best-practices",
+    "threejs",
     "izumi-layered-sprite",
     "izumi-sprite-generator",
     "brainstorm-phan-mem",

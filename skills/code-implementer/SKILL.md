@@ -22,7 +22,7 @@ Kỹ năng triển khai và chỉnh sửa mã nguồn phần mềm có kỷ lu�
    - **Chế độ bàn giao (Cloud/thiếu quyền ghi local):** Tạo các file mã nguồn hoàn chỉnh hoặc bản vá (patch/diff) gọn sạch kèm hướng dẫn áp dụng và lệnh kiểm chứng trên máy cục bộ.
 
 2. Đọc kỹ đặc tả/lộ trình nâng cấp cùng toàn bộ file mã nguồn liên quan và các nơi gọi hàm (callers) trước khi sửa bất kỳ dòng code nào.
-   - **Nạp skill chuyên môn khi chạm đúng ngôn ngữ/framework:** Chạm `.rs` hoặc `Cargo.toml` → gọi `lookup_skills` cho **`rust-skills`**; chạm component Remotion TSX trong `apps/intro` → gọi `lookup_skills` cho **`remotion-best-practices`**.
+   - **Nạp skill chuyên môn khi chạm đúng ngôn ngữ/framework:** Chạm `.rs` hoặc `Cargo.toml` → gọi `lookup_skills` cho **`rust-skills`**; chạm component Remotion TSX trong `apps/intro` → gọi `lookup_skills` cho **`remotion-best-practices`**; chạm stage Three.js 2.5D hoặc shader GLSL trong `apps/opencut/apps/intro/src/stage/**` hay `PodcastStage25D.tsx` → gọi `lookup_skills` cho **`threejs`**.
 3. Liệt kê rõ 3 yếu tố trước khi viết code:
 
    - **Phạm vi file sẽ thay đổi:** Chính xác các file cần thêm hoặc sửa.

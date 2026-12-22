@@ -70,6 +70,13 @@ Mục tiêu: phá thói quen "đoán theo tên file", "chỉ làm đúng phần 
 
 - **Khi soi module AI Evaluator / LLM-as-a-Judge (chấm điểm, phân loại, critic):** bắt buộc rà 5 chốt: (1) khóa `temperature = 0.0` (hoặc mức thấp nhất hỗ trợ) để tránh dao động điểm; (2) retry có backoff cho `429/5xx`; (3) prompt có barem thang điểm rõ ràng + yêu cầu trích bằng chứng cụ thể cho mọi điểm trừ; (4) xác thực schema 1-1 (`score <= weight`, đủ khóa, không kẹp điểm fail-open và không chấm `0` ngầm); (5) lấy mẫu dữ liệu rải đều đầu–giữa–cuối thay vì cắt cứng đầu danh sách.
 - **Khi soi `.patch` Rust/code xuất từ môi trường Cloud không có trình biên dịch:** bắt buộc kiểm tra giới hạn độ dài dòng theo `rustfmt.toml` (`max_width`), kiểm tra xem nhánh fail-closed mới có vô tình làm "rỗng ruột" (chặn sớm trước nhánh mục tiêu) của test cũ nào không, và gắn nhãn `[CHƯA XÁC MINH]` cho các lệnh build/test chưa chạy được.
+- **Khi soi video MP4 / bản render chuyển động (intro, bài giảng, animation, Remotion):** bắt buộc kiểm **cả luồng thời gian lẫn thông số kỹ thuật**, tuyệt đối **CẤM** kết luận `PASS` hoặc hoàn tất QC chỉ từ vài ảnh preview tĩnh tròn giây (`1.0s`, `4.0s`, `7.0s`...) vì dễ rơi trúng pha trùng nhịp (aliasing) của dao động chu kỳ. Phải đủ 4 chốt sau:
+  1. **Kiểm chuyển động toàn clip (bắt buộc):** đọc trực tiếp stream `.mp4` (hoặc xuất contact sheet tối thiểu `2fps` — `0.5s`/ô — với clip ≤ 15s, và `>= 1fps` + các đoạn nghi chuyển cảnh ở `2–4fps` cho clip dài hơn). Lệnh mẫu:
+     `ffmpeg -y -i <input.mp4> -vf "fps=2,scale=384:216,drawtext=text='%{pts\:hms}':x=10:y=10:fontsize=20:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=5x4" -frames:v 1 contact_2fps.jpg`
+     Soi kỹ nhân vật/object có bị **tụt, nhấp nháy, biến mất, cắt chóp đầu hoặc tràn mép** ở các mốc **giữa giây** (`0.5s`, `1.5s`, `2.5s`...) và lúc mở/đóng chuyển cảnh không.
+  2. **Đồng bộ timeline giữa các lớp:** kiểm chữ/badge/quote có hiện đúng lúc nhân vật đang có mặt và đúng khung hình không; nếu có tiếng Nhật, kiểm furigana/nghĩa Việt đúng quy chuẩn dự án.
+  3. **Kiểm thông số đầu ra bằng `ffprobe`:** xác nhận đủ luồng audio nếu là bản đăng phát (không câm ngoài ý muốn), đúng độ phân giải/FPS/thời lượng, và chuẩn hệ màu phát sóng YouTube HD (`pix_fmt: yuv420p`, `color_space/primaries/transfer: bt709`, `color_range: tv`). Lệch `yuvj420p / bt470bg / pc` → đánh tối thiểu `Warning` (hoặc `Blocker` khi nghiệm thu bản đăng YouTube).
+  4. **Trạng thái fail-closed khi thiếu công cụ video:** không mở xem được trực tiếp `.mp4` và cũng không trích được contact sheet dày khung hình → gắn nhãn `[CHƯA XÁC MINH]` cho tiêu chí chuyển động và **cấm đánh `PASS`**.
 
 ### 2.5. Chạy bộ gate repo trên Windows (khi QC cục bộ cần chứng minh bằng lệnh)
 
