@@ -87,7 +87,8 @@ $CoreSkills = @(
     "repo-auditor",
     "rust-skills",
     "lung-suc",
-    "qbank-ra-de"
+    "qbank-ra-de",
+    "len-video"
 )
 
 $AoiLocalSkills = @(
