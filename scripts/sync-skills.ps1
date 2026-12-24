@@ -88,7 +88,8 @@ $CoreSkills = @(
     "rust-skills",
     "lung-suc",
     "qbank-ra-de",
-    "len-video"
+    "len-video",
+    "character-3d"
 )
 
 $AoiLocalSkills = @(

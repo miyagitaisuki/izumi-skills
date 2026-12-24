@@ -1,0 +1,6 @@
+interface:
+  display_name: "三维角色制作与 AI 建模指导手册"
+  short_description: "固定三视图和头部参考，制作可检索的 AI 建模指导手册，按原画制作与修正 Blender 角色。"
+  default_prompt: "用 $character-3d 根据立绘制作可编辑的 Blender 角色。先建项目待办，定三视图、正面神态和头部各视角，整理 AI 建模指导手册。遇到建模问题先上网查公开免费教程，弄清原理后局部验证。正式手册只收选定原画和当前已核对正确的模型图，注意事项用文字写。按可并行的反馈派工，独立审查默认关闭。把原画弧线叠在当前灰模上，复看全彩整装。每有关键对照就直接展示，继续制作并保留源码。"
+policy:
+  allow_implicit_invocation: false
