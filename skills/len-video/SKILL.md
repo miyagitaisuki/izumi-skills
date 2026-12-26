@@ -34,8 +34,8 @@ Trong `apps/opencut/lessons/<lesson>/`, xác nhận đủ:
 - `<lesson>.short.final.mp4` + `<lesson>.short.final.qc-video.json` (`PASSED`)
 - `<lesson>.description.txt` (video dài) và `<lesson>.short.description.txt` (Short)
 - Chưa có file mô tả → tạo theo mẫu bài trước cùng series (`AGENTS.md` quy tắc 18):
-  - **Video dài:** tiêu đề chuẩn vidIQ (`<điều học được> | <Tên giáo trình> Bài X`, ≤100 ký tự), đủ 3 mục `Cách học hiệu quả:`, `Những việc không nên làm`, `Giấy phép và ghi công`, chapters lấy từ `<lesson>.markers.json`.
-  - **Short:** giới thiệu mẫu câu + ví dụ đúng với audio/hình thực tế, dòng `Dự án: dạy tiếng Nhật bằng tiếng Nhật cho người Việt (OpenCut IMEJI).`, mục `Giấy phép và ghi công`, và dòng chờ `▶ Xem bài đầy đủ: https://youtu.be/<LONG_ID>`.
+  - **Video dài:** tiêu đề chuẩn vidIQ (`<điều học được> | <Tên giáo trình> Bài X`, ≤100 ký tự), đủ 2 mục `Cách học hiệu quả:`, `Những việc không nên làm`, chapters lấy từ `<lesson>.markers.json`.
+  - **Short:** giới thiệu mẫu câu + ví dụ đúng với audio/hình thực tế, dòng `Dự án: dạy tiếng Nhật bằng tiếng Nhật cho người Việt (OpenCut IMEJI).`, và dòng chờ `▶ Xem bài đầy đủ: https://youtu.be/<LONG_ID>`.
 
 ### 2. Kiểm tra quota YouTube & truy vấn lịch xa nhất
 1. Chạy `izumi sync quota` (cần tối thiểu ~`3250` units cho 1 cặp Long + Short).

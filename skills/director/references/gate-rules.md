@@ -56,5 +56,5 @@ Rà soát toàn bộ mục dưới đây **trước khi** lưu Local (`izumi-stu
   - Đặt từ khóa tiếng Việt quan trọng trong ~60 ký tự đầu (ưu tiên `Minna no Nihongo`, `học tiếng Nhật`, `JLPT N2`), cắt ở 100 ký tự.
   - **KHÔNG** gắn đuôi lặp `| Tiếng Nhật cho người Việt`.
 - **Nội dung mô tả bắt buộc:**
-  - **Video dài:** bắt buộc có đủ 3 mục `"Cách học hiệu quả:"`, `"Những việc không nên làm"`, `"Giấy phép và ghi công"` (thiếu sẽ bị script publish chặn), kèm mốc chia chương khớp video thật và ghi công nhạc nền (nếu dùng Lyria).
-  - **Short:** có giới thiệu mẫu câu + ví dụ, dòng `Dự án: dạy tiếng Nhật bằng tiếng Nhật cho người Việt (OpenCut IMEJI).`, mục `"Giấy phép và ghi công"`, và gắn link video dài; **Short không đặt thumbnail riêng**.
+  - **Video dài:** bắt buộc có đủ 2 mục `"Cách học hiệu quả:"` và `"Những việc không nên làm"` (thiếu sẽ bị script publish chặn; không còn bắt buộc `"Giấy phép và ghi công"`), kèm mốc chia chương khớp video thật.
+  - **Short:** có giới thiệu mẫu câu + ví dụ, dòng `Dự án: dạy tiếng Nhật bằng tiếng Nhật cho người Việt (OpenCut IMEJI).`, và gắn link video dài; **Short không đặt thumbnail riêng**.
