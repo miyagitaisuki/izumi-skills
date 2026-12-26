@@ -89,7 +89,18 @@ $CoreSkills = @(
     "lung-suc",
     "qbank-ra-de",
     "len-video",
-    "character-3d"
+    "character-3d",
+    "3d-bieu-cam",
+    "3d-kiem",
+    "3d-model",
+    "3d-npr",
+    "3d-toc",
+    "chibi",
+    "kho-asset",
+    "live2d-podcast",
+    "nagi-3d",
+    "san-khau-25d",
+    "shot-card"
 )
 
 $AoiLocalSkills = @(
