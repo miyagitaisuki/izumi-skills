@@ -30,7 +30,7 @@ Soạn kịch bản bài giảng tiếng Nhật dạng `.script.vi.txt` (hoặc 
   - [skindhu/skind-skills — `educational-video-creator/SKILL.md` (MIT)](https://github.com/skindhu/skind-skills/blob/main/skills/educational-video-creator/SKILL.md) — cấu trúc kịch bản giải thích giáo dục chuẩn hóa cho pipeline TTS + video.
   - SSOT nội bộ đối chiếu trên repo: `izumi-studio-rust/crates/izumi-gate/src/director.rs` & chuẩn furigana `漢字{かな}` của `IZUMI_STUDIO_RUST`.
 - **Khi nào dùng:** Khi cần soạn riêng file kịch bản thoại `.script.vi.txt` / `.script.txt` từ giáo trình, hoặc rà soát/chuẩn hóa furigana `漢字{かな}` cho bài học tiếng Nhật trước khi dựng video.
-- **Khi nào KHÔNG dùng:** Không dùng khi cần dựng trọn bộ đạo diễn gồm `project.yaml`, `storyboard.json`, `stage_shots/*.json` (dùng `director`), không dùng cho câu hỏi trắc nghiệm QBank dùng cú pháp `{漢字|かな}` (dùng `qbank-ra-de`), không dùng để viết `visuals.toml`/TSX (dùng `coder`).
+- **Khi nào KHÔNG dùng:** Không dùng khi cần dựng trọn bộ đạo diễn gồm `project.yaml`, `storyboard.json`, `stage_shots/*.json` (dùng `director`), không dùng cho câu hỏi trắc nghiệm QBank dùng cú pháp `{漢字|かな}` (dùng `qbank-ra-de`), không dùng để viết `visuals.toml`/TSX (dùng `coder`), và không dùng để chỉnh sửa SSOT thế giới `worlds/<universe>/` hoặc chạy `izumi world close-episode` (dùng `worldbuilder`).
 - **Ví dụ Input:** `Soạn file minna-13.script.vi.txt cho Minna no Nihongo Bài 13 (N5): ngữ pháp 〜がほしいです, 3 ví dụ, 1 hội thoại ngắn và 3 câu luyện tập kèm [pause=5000].`
 - **Ví dụ Output:** File `apps/opencut/lessons/minna-13/minna-13.script.vi.txt` UTF-8 (LF) đủ 6 mục (`## Mở bài` → `## Tổng kết`), 100% kanji N5 gắn `漢字{かな}`, 0 ký tự `|`, kèm lệnh `izumi gate director "apps/opencut/lessons/minna-13"`.
 
@@ -90,8 +90,9 @@ Ví dụ:
 
 ## Quy trình soạn kịch bản
 
-1. Kiểm tra dữ liệu nguồn từ người dùng:
+1. Kiểm tra dữ liệu nguồn từ người dùng & lấy lát cắt thế giới nhân vật:
    - Danh sách từ vựng kèm nghĩa tiếng Việt, điểm ngữ pháp, ví dụ mẫu, hội thoại trong giáo trình và trình độ JLPT (N5–N2 hoặc tiếng Nhật thương mại).
+   - Nếu bài dùng từ **2 nhân vật trở lên** thuộc vũ trụ IZUMI (`izumi,fumi,hana` hoặc dàn khai báo trong `worlds/<universe>/`), gọi MCP `get_world_brief(cast=["izumi","fumi","hana"], lane="lesson", location_id="studio_main", universe="izumi_main")` (hoặc CLI `izumi world brief --cast izumi,fumi,hana --lane lesson`) ở đầu phiên để chốt đúng xưng hô theo lane (`いずみ先生`, không nhầm sang `いずみさん` của podcast), khẩu khí và ẩn `author_truth`.
    - Nếu thiếu nguồn chi tiết, chủ động soạn bản nháp theo giáo trình chuẩn và ghi chú rõ ở cuối để người dùng đối chiếu.
 
 2. Xây dựng bài giảng mạch lạc (tình huống thực tế trước công thức, lý do cần dùng, câu cầu nối, câu hỏi tu từ, tổng kết):
@@ -105,11 +106,14 @@ Ví dụ:
 3. Rà soát kỹ thuật trước khi giao kết quả:
    - Quét toàn bộ văn bản đảm bảo furigana `漢字{かな}` chuẩn ngữ cảnh, không có dấu `|`, không có dòng thẻ vai rỗng, không có câu tiếng Việt đứng ngoài `//`.
    - Kiểm tra câu hỏi luyện tập có `[pause=5000]` và mỗi câu chỉ có 1 đáp án đúng.
+   - Kiểm tra tính liên tục nhân vật & xưng hô (`W05..W09`) bằng MCP `check_world_continuity(lane="lesson", script_text=<nội_dung> | script_path=<đường_dẫn_trong_repo>, episode_id="<ma-bai>")` (chỉ truyền 1 trong 2; file ngoài `izumi-studio-rust` bắt buộc dùng `script_text`) hoặc lệnh `izumi world check --script` bên dưới để chặn rò `author_truth`, nhầm xưng hô hoặc phá tường thứ tư.
 
 4. Xuất kịch bản và hướng dẫn kiểm tra bằng `izumi` CLI (chạy từ gốc repo `D:\AI\izumi-studio-rust` trên Windows PowerShell 5.1, tách dòng kiểm `$LASTEXITCODE` thay cho `&&`):
    - Xuất file `<ma-bai>.script.vi.txt` UTF-8 (LF) vào `apps/opencut/lessons/<ma-bai>/` và kèm lệnh kiểm tra nhanh:
 
 ```powershell
+izumi world check --script "apps/opencut/lessons/<ma-bai>/<ma-bai>.script.vi.txt" --lane lesson --episode-id "<ma-bai>"
+if ($LASTEXITCODE -ne 0) { throw "world continuity check failed" }
 izumi gate director "apps/opencut/lessons/<ma-bai>"
 if ($LASTEXITCODE -ne 0) { throw "gate director failed" }
 izumi pipeline build "apps/opencut/lessons/<ma-bai>" --visuals toml --stage preview --dry-run

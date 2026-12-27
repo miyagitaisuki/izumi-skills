@@ -7,14 +7,14 @@ license: MIT
 metadata:
   hermes:
     tags: [izumi-book, codify, qc, booklet]
-    related_skills: [con-do, local-gate-audit]
+    related_skills: [con-do, local-gate-audit, worldbuilder]
 ---
 # IZUMI_BOOK — số hóa booklet, build, QC và landed PR
 
 ## Metadata & Agent Contract (`izumi-skills` Standard)
 - **Type:** `Pipeline`
 - **Sources:** Tài liệu & code chuẩn của repo `IZUMI_BOOK` (`AGENTS.md`, `docs/QC_GUIDE_FOR_AI.md`, `docs/STYLE_GUIDE.md`, `docs/WORKFLOW_AND_QC.md`, `docs/CONTENT_MODERNIZATION_PLAYBOOK.md`, `docs/MULTI_SOURCE_CURRICULUM_PLAN.md`, `crates/izumi-book-core/src/qc.rs`, `schemas/design_tokens.v2.json`); quy chuẩn MIT clean-room nội bộ.
-- **When NOT to Use:** Sửa kiến trúc Rust tổng quát/refactor module (`code-implementer` + `rust-skills`), ra đề/đồng bộ ngân hàng câu hỏi QBank (`qbank-ra-de`), hoặc khóa hợp đồng giao việc (`dau-gau`).
+- **When NOT to Use:** Sửa kiến trúc Rust tổng quát/refactor module (`code-implementer` + `rust-skills`), ra đề/đồng bộ ngân hàng câu hỏi QBank (`qbank-ra-de`), khóa hợp đồng giao việc (`dau-gau`), hoặc quản trị SSOT thế giới nhân vật `worlds/<universe_id>/` và chốt chương vào `continuity.toml` (`worldbuilder`).
 - **Agent Contract:** `Input`: đường dẫn booklet/lesson JSON/DOCX hoặc yêu cầu PR ở `IZUMI_BOOK` · `Output`: DOCX/JSON manifest + báo cáo QC 6 bộ T1–T6 kèm exit code thật + PR/dòng Sổ Cái · `Required Tools`: Python (`izumi_book`), Cargo (`izumi-book-rs`), Git/`gh` api, Composio Google Drive (Sổ Cái) · `Cost`: Low–Medium (Word COM cục bộ khi chạy `render_check.py`) · `Execution Time`: 30s–5 phút/lượt (build + QC + render).
 - **Dependency Risk:** Trung bình (`Microsoft Word` + `pywin32` chỉ có local cho `render_check.py`; `cargo-deny` & `rust-toolchain` trên CI). Dự phòng: tách báo cáo `qc` máy chủ vs `render_check` local.
 
@@ -87,6 +87,13 @@ Thầy có thể gọi tắt "6 bài"; nghĩa thật là **6 bộ kiểm** trong
 
 - `python -m izumi_book export-contract examples/sample_lesson/build_sample_lesson.py` chạy từ gốc repo nổ `ModuleNotFoundError: sample_lesson_data` (runpy không đưa thư mục bài vào `sys.path`) — `cd examples/sample_lesson` rồi truyền tên file, hoặc dùng file `.json` (`examples/sample_publication/lesson_01.json`).
 - `scripts/render_check.py` với 1 cuốn tốn ~25–30 s (Word COM), truyền 6 file/lượt để dùng chung 1 instance Word; note `pN: blank` / `less than 30% used` là note ≠ ERROR; contact sheet tốn thêm thời gian nếu `--sheet`.
+
+## Liên tục Thế giới & Nhân vật cho chuỗi truyện đọc (`story` lane — `izumi-world`)
+- **Ranh giới bắt buộc:** 12 cuốn giáo trình hiện hành (`b01`–`b12`) **giữ nguyên dàn nhân vật Đại học IMEJI** (`ミン`, `ゆい`, `ジョン`, `リー`, `田中先生`...) theo `docs/ECOSYSTEM_INTEGRATION.md`; KHÔNG ép đổi cast hay chạy `izumi world` lên 12 cuốn này.
+- **Áp dụng cho chuỗi truyện đọc phân cấp / bài đọc dài nhiều chương (`story` series)** dùng chung vũ trụ `worlds/izumi_main/` (hoặc vũ trụ truyện mới `worlds/<universe_id>/` trong `IZUMI_STUDIO_RUST`):
+  1. **Đầu chương:** gọi MCP `get_world_brief(cast, lane="story", location_id?, universe?)` hoặc CLI `izumi world brief --cast nagi,izumi --lane story --location jinbocho_old_bookshop --root "D:\AI\izumi-studio-rust"` (`<= 4096 B`, fail-closed ẩn `author_truth`; địa điểm thuần `story` không bắt buộc `stage_preset`; truyền `--root` hoặc đặt `IZUMI_ROOT` khi đứng tại `D:\AI\IZUMI_BOOK`).
+  2. **Trước khi chốt chương / bake:** gọi MCP `check_world_continuity(lane="story", script_text=<nội_dung_chương>, episode_id="ch01", cast?, universe?)` (**bắt buộc dùng `script_text`** vì `script_path` bị path jail trong `izumi-studio-rust`, chỉ truyền 1 trong 2, kiểm `W05..W09` với `W07` chỉ cho lane video), hoặc chạy CLI `izumi world check --root "D:\AI\izumi-studio-rust" --script "<chapter_file>" --lane story --episode-id "ch01"` (kiểm đủ SSOT `W01..W04` + kịch bản `W05..W09`). **Cú pháp speaker cho parser `story`:** `<character_id>: ...` / `<character_id>：...` (id chữ thường khớp `characters/<id>.toml`, vd `nagi: ...`, `izumi: ...`) hoặc `<japanese_name>「...」` / `『...』` (vd `なぎ「...」`, `いずみ「...」`); đoạn văn xuôi thuần không gán speaker (chỉ kiểm `W05`/`W09`, bỏ qua `W06`).
+  3. **Sau khi thầy duyệt chương:** chuyển sang skill `worldbuilder` chạy `izumi world close-episode --root "D:\AI\izumi-studio-rust" --episode ch01 --lane story --dry-run --json` rồi ghi thật sau xác nhận.
 
 ## Pitfalls
 - **Cổng QC chính thức (từ main 11e2387 / #36):** `cargo run --locked -p izumi-book-cli -- qc <docx> --require-brand "IZUMI BOOK" --json` (Strict Style v2). `python -m izumi_book qc ...` chỉ là wrapper deprecated gọi cổng Rust (tìm binary: `IZUMI_BOOK_RS`, `CARGO_TARGET_DIR/debug`, `<repo>/target/debug`, `PATH`; không có thì `cargo run --locked --quiet -p izumi-book-cli --`; giữ contract cũ: stdout như Rust + `ERROR:` trên stderr khi fail + cảnh báo `DEPRECATED` cuối stderr). Bước xóa hẳn lệnh Python `qc` chưa làm (chờ thầy xác nhận CI ổn định).
