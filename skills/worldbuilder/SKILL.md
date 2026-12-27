@@ -19,10 +19,10 @@ Quản lý nguồn sự thật duy nhất (SSOT) cho hồ sơ nhân vật, ma tr
 - **Agent Contract:**
   - `Input`: Tên vũ trụ (`universe`, mặc định `izumi_main`), `lane` (`podcast`, `choukai`, `lesson`, hoặc `story`), danh sách `cast`, đường dẫn/nội dung kịch bản hoặc chương (nếu kiểm tra), hoặc biên bản tập/chương đã chốt (nếu chạy `close-episode`).
   - `Output`: Lát cắt Markdown `<= 4096 B` (từ `get_world_brief`), báo cáo `W01..W09` thật kèm exit code/JSON, hoặc tóm tắt JSON thay đổi dự kiến (`written: false`, các danh sách ID tiết lộ/đóng/thêm) từ `--dry-run --json` + bản ghi thật (chỉ khi người dùng duyệt) kèm `git diff worlds/<universe_id>/continuity.toml` và `izumi world check` PASS (`0 errors`).
-  - `Required Tools`: `izumi-mcp` (`get_world_brief`, `check_world_continuity` qua `izumi hub mcp`), CLI thuần Rust `izumi world` (`brief`, `check`, `close-episode`), đọc/ghi file trong `worlds/<universe_id>/`.
+  - `Required Tools`: `izumi-mcp` (`get_world_brief`, `check_world_continuity` qua `izumi hub mcp`), CLI thuần Rust `izumi world` (`brief`, `check`, `status`, `init`, `close-episode`), đọc/ghi file trong `worlds/<universe_id>/`.
   - `Cost`: `$0` phí API ngoài (xác định 100% bằng Rust cục bộ, không gọi LLM/GPU).
-  - `Execution Time`: `< 1s` cho mọi lệnh `brief`, `check` và `close-episode`.
-- **Dependency Risk:** **Rất thấp (2/10)** — crate lá `crates/izumi-world` không phụ thuộc DB, mạng hay GPU; chỉ cần binary `izumi.exe` build từ `main >= 01789b0` (nếu báo `unrecognized subcommand 'world'` thì dùng `cargo run -p izumi-cli -- world ...` hoặc rebuild & cài lại `izumi.exe`) và thư mục `worlds/<universe_id>/`.
+  - `Execution Time`: `< 1s` cho mọi lệnh `brief`, `check`, `status`, `init` và `close-episode`.
+- **Dependency Risk:** **Rất thấp (2/10)** — crate lá `crates/izumi-world` không phụ thuộc DB, mạng hay GPU; cần binary `izumi.exe` build từ `main >= 83cda3a` (đủ `status`/`init`; nếu báo `unrecognized subcommand` thì dùng `cargo run -p izumi-cli -- world ...` hoặc rebuild & cài lại `izumi.exe`) và thư mục `worlds/<universe_id>/`.
   - *Fallback:* Nếu không kết nối được MCP `izumi hub mcp`, gọi trực tiếp `izumi world brief` / `izumi world check` qua shell (thêm `--root "D:\AI\izumi-studio-rust"` hoặc đặt env `IZUMI_ROOT` khi chạy từ thư mục ngoài repo); nếu ở môi trường Cloud không có local repo, đọc trực tiếp bản TOML mới nhất và ghi nhận các cổng CLI vào `[CHƯA XÁC MINH]`.
 - **Nguồn tham khảo (`Sources`):**
   - [zenstory-ai/oh-story-claudecode (MIT)](https://github.com/zenstory-ai/oh-story-claudecode) — tham khảo clean-room 5 nguyên lý kiến trúc: *Filesystem-as-Memory*, *Selective Context Injection*, tách `author_truth` vs `audience_known`, *Live Foreshadowing (callbacks)* và *Deterministic Continuity Gate*. **CẤM** kéo ZenStory Workbench (`AGPL-3.0`), `npx zenstory`, Node runtime hay script validator Python/JS.
@@ -48,7 +48,19 @@ Mọi vũ trụ nằm tại `D:\AI\izumi-studio-rust\worlds\<universe_id>\` (vũ
 
 ---
 
-## 2. Ba thao tác cốt lõi
+## 2. Bốn thao tác cốt lõi
+
+### Thao tác 0 — Xem nhanh tổng quan vũ trụ (`izumi world status`)
+
+Dùng để soi nhanh số nhân vật, `cast_groups`, tiến độ từng `[[series]]`, tổng số `facts` (**chỉ hiện số lượng `author_truth [hidden]`, tuyệt đối không lộ nội dung bí mật**) và danh sách `open callbacks` (gắn nhãn `[OVERDUE]` khớp 100% logic `W08`):
+
+```powershell
+# Xem vũ trụ mặc định (izumi_main)
+izumi world status
+
+# Xem toàn bộ vũ trụ dưới worlds/ (dạng text hoặc JSON)
+izumi world status --all --json
+```
 
 ### Thao tác 1 — Lấy lát cắt ngữ cảnh đầu phiên (`get_world_brief` / `izumi world brief`)
 
@@ -154,18 +166,30 @@ if ($LASTEXITCODE -ne 0) { throw "post-close world check failed" }
 
 ---
 
-## 3. Mở rộng vũ trụ mới (`worlds/<universe_id>/`)
+## 3. Mở rộng vũ trụ mới (`izumi world init`)
 
-Khi mở kênh mới hoặc series truyện đọc độc lập trên `IZUMI_BOOK` (không chung dàn `izumi_core`):
-1. Tạo thư mục `worlds/<universe_id>/` (chỉ dùng chữ thường, số, `_` hoặc `-`; không dùng ký tự đường dẫn).
-2. Khởi tạo đủ 5 thành phần theo bảng Mục 1: `characters/*.toml`, `relationships.toml` (đủ cặp `from != to` trong mỗi `cast_group`), `locations.toml` (lane `story` thuần không bắt buộc `stage_preset`), `continuity.toml` (khai báo `[[series]]` với `media = "story"`, `unit = "chapter"` cho truyện đọc), và `rules.md` (`<= 60` dòng).
-3. Xác minh bắt buộc:
+Khi mở kênh mới hoặc series truyện đọc độc lập trên `IZUMI_BOOK` (không chung dàn `izumi_core`), dùng lệnh `izumi world init` (fail-closed chống path traversal và cấm ghi đè vũ trụ đã tồn tại, kể cả khi `--dry-run`):
+
+1. **Bước 1 — Chạy thử (`--dry-run`) để xem trước 5 file sẽ sinh:**
+
+```powershell
+# Khởi tạo vũ trụ truyện đọc IZUMI_BOOK (template story: không cần stage_preset, unit=chapter)
+izumi world init <universe_id> --lane story --title "<Tên series>" --jlpt N4 --lead <lead_char_id> --dry-run
+
+# Hoặc khởi tạo vũ trụ video (template video: tạo lane podcast với stage_preset hợp lệ)
+izumi world init <universe_id> --lane video --title "<Tên kênh>" --jlpt N5-N4 --lead <lead_char_id> --dry-run
+```
+
+2. **Bước 2 — Chạy thật (bỏ `--dry-run`), thêm nhân vật thứ 2 trở đi + cặp quan hệ `relationships.toml` (`from != to` trong từng `cast_group`), rồi xác minh bắt buộc:**
 
 ```powershell
 izumi world check --universe <universe_id>
 if ($LASTEXITCODE -ne 0) { throw "new universe check failed" }
+izumi world status --universe <universe_id>
 izumi world brief --cast <id1,id2> --lane story --universe <universe_id>
 ```
+
+*(Lưu ý: với `--lane video`, template khởi tạo series ở lane `podcast` — làm theo dòng gợi ý `Next:` in ra sau khi `init`.)*
 
 ---
 
