@@ -1,0 +1,24 @@
+[
+ {
+  "goc": "goc/A.png",
+  "vung": "goc/vung-A.png",
+  "ra": "goc/nen-A-{seed}.png",
+  "cau": "Anime background art. The empty interior of a cozy cafe by the window in the warm afternoon, no people. On the left a large wooden-framed window with blurred green trees and a street outside, a wide wooden window post in the middle, on the right a wall of warm brown wooden panels with a grey-green lower panel, empty wooden chairs and a small wooden table. Soft depth of field, warm painterly light.",
+  "am": "person, woman, girl, face, hair, head, body, silhouette, ghost, mannequin, statue, blur smear, text, letters, violet, watermark",
+  "seeds": [
+   42,
+   77
+  ]
+ },
+ {
+  "goc": "goc/B.png",
+  "vung": "goc/vung-B.png",
+  "ra": "goc/nen-B-{seed}.png",
+  "cau": "Anime background art. The empty interior of a cozy cafe by the window in the warm afternoon, no people. On the left a small window with green trees and a cream wall with a diagonal beam of sunlight, on the right a row of large wooden-framed windows with blurred green trees and a street outside, a dark wooden ledge below the windows, empty wooden chairs. Soft depth of field, warm painterly light.",
+  "am": "person, woman, girl, face, hair, head, body, silhouette, ghost, mannequin, statue, blur smear, text, letters, violet, watermark",
+  "seeds": [
+   42,
+   77
+  ]
+ }
+]

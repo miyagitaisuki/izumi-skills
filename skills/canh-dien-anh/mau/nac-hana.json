@@ -1,0 +1,58 @@
+{
+ "ai": "hana",
+ "o": [
+  850,
+  550,
+  1618,
+  1318
+ ],
+ "vung": {
+  "mat": [
+   [
+    1034,
+    752,
+    1180,
+    906
+   ],
+   [
+    1258,
+    806,
+    1412,
+    962
+   ]
+  ],
+  "mieng": [
+   [
+    1084,
+    946,
+    1246,
+    1078
+   ]
+  ]
+ },
+ "nac": {
+  "mo": {
+   "ve": [
+    "mat",
+    "mieng"
+   ],
+   "ta": "cheek to cheek with another woman on the left, both big brown eyes wide open and sparkling, looking at the viewer's left, small happy tears, bright open-mouthed smile as if speaking",
+   "am": "closed eyes, half closed eyes, yellow eyes"
+  },
+  "he": {
+   "ve": [
+    "mat"
+   ],
+   "ta": "cheek to cheek with another woman on the left, both eyes half open, upper eyelids lowered halfway over the brown irises, small happy tears, open-mouthed smile",
+   "kh": 0.92,
+   "am": "wide open eyes, fully closed eyes, yellow eyes"
+  },
+  "mo2": {
+   "ve": [
+    "mat"
+   ],
+   "ta": "cheek to cheek with another woman on the left, soft happy brown eyes gently open with large warm irises touching both eyelids, curved lower eyelids pushed up by the smile, tender joyful look toward the left, small happy tears, open-mouthed smile",
+   "am": "closed eyes, wide eyes, startled, surprised, small iris, white around the iris, yellow eyes, red eyes"
+  }
+ }
+}

@@ -16,6 +16,7 @@ Mọi skill nằm phẳng tại `skills/<skill-name>/SKILL.md` (kèm `references
 | Sản xuất bài giảng & Thế giới IZUMI | `director`, `coder`, `builder`, `rigger`, `kich-ban`, `worldbuilder`, `remotion-best-practices`, `threejs`, `len-video`, `kho-asset`, `live2d-podcast`, `san-khau-25d`, `shot-card` | Chuẩn `IZUMI_STUDIO_RUST` Chặng 8+; `worldbuilder` quản trị SSOT đa vũ trụ `worlds/<universe_id>/` cho 4 lane (`podcast`/`choukai`/`lesson`/`story`, tham khảo MIT `oh-story-claudecode`, nối `get_world_brief`/`check_world_continuity`/`close-episode`); `builder` kèm `references/blender-lighting-and-framing.md` (MIT); `rigger` v1.5 kèm `references/psd2live-mcp-and-moc3.md` |
 | Nhân vật 2D & 3D | `izumi-layered-sprite`, `izumi-sprite-generator`, `character-3d`, `3d-bieu-cam`, `3d-kiem`, `3d-model`, `3d-npr`, `3d-toc`, `chibi`, `nagi-3d` | Sprite 2D kèm `assets/anchor-7.png` & `references/`; cụm 3D chuẩn hóa cho Blender/Three.js (`character-3d`, `chibi`, `nagi-3d`) |
 | Lập trình & Nghiên cứu | `brainstorm-phan-mem`, `code-implementer`, `repo-auditor`, `rust-skills`, `lung-suc` | `rust-skills` dùng bản 426 dòng (thêm rule #5 + `references/vietnamese-text-normalization.md` & `image-cli-pipeline.md`) |
+| Cảnh điện ảnh | `canh-dien-anh` | Mở đầu, cao trào, phần kết: MossYume, AnyPaint vẽ bù nền, đổi mắt và miệng mượt, tách lớp Three.js. Luật: `IZUMI_STUDIO_RUST/docs/mau-bai/CANH-DIEN-ANH.md` |
 | Khảo thí JLPT | `qbank-ra-de` | Quy trình QBank MCP + `textts` v2.0.0 + PTC |
 
 ## 2. 19 Skill cục bộ (chỉ giữ trên GitHub cho Aoi & Izumi)

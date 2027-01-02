@@ -75,6 +75,7 @@ $CoreSkills = @(
     "visual-render-qc",
     "director",
     "coder",
+    "canh-dien-anh",
     "rigger",
     "builder",
     "kich-ban",
